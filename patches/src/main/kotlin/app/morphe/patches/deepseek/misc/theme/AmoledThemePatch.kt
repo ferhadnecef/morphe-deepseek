@@ -131,9 +131,21 @@ private val splashBackgroundPatch = patch {
     }
 }
 
+private fun isDarkBackgroundArgb(argb: Long): Boolean {
+    val a = (argb ushr 24) and 0xFF
+    val r = (argb ushr 16) and 0xFF
+    val g = (argb ushr 8) and 0xFF
+    val b = argb and 0xFF
+    return a == 0xFFL &&
+        r in 1..0x1A &&
+        g in 1..0x1A &&
+        b in 1..0x1A &&
+        maxOf(r, g, b) - minOf(r, g, b) <= 4
+}
+
 private fun findGroupedArgumentIndex(paletteClass: String, groupedField: FieldReference): Int? {
-    if (groupedField.definingClass != paletteClass) return null
-    val ctor = classDefBy(paletteClass).methods.firstOrNull { method ->
+    val targetClass = if (groupedField.definingClass == paletteClass) paletteClass else groupedField.definingClass
+    val ctor = classDefBy(targetClass).methods.firstOrNull { method ->
         method.name == "<init>" &&
             method.parameterTypes.size == PALETTE_CONSTRUCTOR_PARAMETER_COUNT &&
             method.parameterTypes.all { it == "J" }
@@ -196,27 +208,34 @@ val amoledThemePatch: Patch = patch(
             .instruction.getReference<FieldReference>()
         val paletteType = builder.returnType
         val groupedArgIndex = groupedField?.let { findGroupedArgumentIndex(paletteType, it) }
-            ?.takeIf { it != BACKGROUND_ARGUMENT }
-        val groupedRegister = groupedArgIndex?.let {
-            arguments.startRegister + OBJECT_REGISTER_COUNT + it * WIDE_REGISTER_COUNT
-        }
-        val groupedLoad = groupedRegister?.let { reg ->
-            builder.indexOfLastWriteOrNull(reg, constructorIndex)?.let { idx ->
-                builder.getInstruction(idx)
+
+        val extraTargets = (0 until PALETTE_CONSTRUCTOR_PARAMETER_COUNT)
+            .filter { it != BACKGROUND_ARGUMENT }
+            .mapNotNull { argIdx ->
+                val reg = arguments.startRegister + OBJECT_REGISTER_COUNT + argIdx * WIDE_REGISTER_COUNT
+                val argbVal = builder.argbWrittenTo(reg, constructorIndex)
+                val shouldHook = argIdx == groupedArgIndex || (argbVal != null && isDarkBackgroundArgb(argbVal))
+                if (!shouldHook) return@mapNotNull null
+                val reloadInstr = builder.indexOfLastWriteOrNull(reg, constructorIndex)
+                    ?.let { builder.getInstruction(it).reload(reg) }
+                reg to reloadInstr
+            }
+
+        extraTargets.forEach { (_, reloadInstr) ->
+            if (reloadInstr != null) {
+                builder.addInstructions(constructorIndex + 1, reloadInstr)
             }
         }
-
-        groupedLoad?.reload(groupedRegister!!)?.let { builder.addInstructions(constructorIndex + 1, it) }
         val reloadPrimary = load.reload(register)
             ?: throw PatchException("Dark palette background is loaded by ${load.opcode}, not a static field or a constant")
         builder.addInstructions(constructorIndex + 1, reloadPrimary)
 
-        if (groupedLoad != null && groupedRegister != null) {
+        extraTargets.forEach { (reg, _) ->
             builder.addInstructions(
                 constructorIndex,
                 """
-                    invoke-static/range { v$groupedRegister .. v${groupedRegister + 1} }, $AMOLED_THEME_CLASS->background(J)J
-                    move-result-wide v$groupedRegister
+                    invoke-static/range { v$reg .. v${reg + 1} }, $AMOLED_THEME_CLASS->background(J)J
+                    move-result-wide v$reg
                 """,
             )
         }
