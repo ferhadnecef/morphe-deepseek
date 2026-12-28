@@ -137,9 +137,9 @@ private fun isDarkBackgroundArgb(argb: Long): Boolean {
     val g = (argb ushr 8) and 0xFF
     val b = argb and 0xFF
     return a == 0xFFL &&
-        r in 1..0x1A &&
-        g in 1..0x1A &&
-        b in 1..0x1A &&
+        r in 1..0x1E &&
+        g in 1..0x1E &&
+        b in 1..0x1E &&
         maxOf(r, g, b) - minOf(r, g, b) <= 4
 }
 
@@ -209,6 +209,14 @@ val amoledThemePatch: Patch = patch(
         val paletteType = builder.returnType
         val groupedArgIndex = groupedField?.let { findGroupedArgumentIndex(paletteType, it) }
 
+        val paletteConstructors = builder.instructions.withIndex().filter { (idx, instruction) ->
+            idx != constructorIndex &&
+                instruction.opcode == Opcode.INVOKE_DIRECT_RANGE &&
+                instruction.getReference<MethodReference>()?.let {
+                    it.name == "<init>" && it.parameterTypes.size >= 5 && it.parameterTypes.all { type -> type == "J" }
+                } == true
+        }
+
         val extraTargets = (0 until PALETTE_CONSTRUCTOR_PARAMETER_COUNT)
             .filter { it != BACKGROUND_ARGUMENT }
             .mapNotNull { argIdx ->
@@ -221,31 +229,39 @@ val amoledThemePatch: Patch = patch(
                 reg to reloadInstr
             }
 
-        extraTargets.forEach { (_, reloadInstr) ->
-            if (reloadInstr != null) {
-                builder.addInstructions(constructorIndex + 1, reloadInstr)
+        val extraPaletteHooks = paletteConstructors.mapNotNull { (ctorIdx, ctorInstr) ->
+            val ctorArgs = ctorInstr as RegisterRangeInstruction
+            val paramCount = ctorInstr.getReference<MethodReference>()!!.parameterTypes.size
+            val targets = (0 until paramCount).mapNotNull { argIdx ->
+                val reg = ctorArgs.startRegister + OBJECT_REGISTER_COUNT + argIdx * WIDE_REGISTER_COUNT
+                val argbVal = builder.argbWrittenTo(reg, ctorIdx)
+                if (argbVal == null || !isDarkBackgroundArgb(argbVal)) return@mapNotNull null
+                val reloadInstr = builder.indexOfLastWriteOrNull(reg, ctorIdx)
+                    ?.let { builder.getInstruction(it).reload(reg) }
+                reg to reloadInstr
+            }
+            if (targets.isEmpty()) null else ctorIdx to targets
+        }
+
+        val allHooks = (listOf(constructorIndex to (extraTargets + (register to load.reload(register)))) + extraPaletteHooks)
+            .sortedByDescending { it.first }
+
+        allHooks.forEach { (ctorIdx, targets) ->
+            targets.forEach { (_, reloadInstr) ->
+                if (reloadInstr != null) {
+                    builder.addInstructions(ctorIdx + 1, reloadInstr)
+                }
+            }
+            targets.forEach { (reg, _) ->
+                builder.addInstructions(
+                    ctorIdx,
+                    """
+                        invoke-static/range { v$reg .. v${reg + 1} }, $AMOLED_THEME_CLASS->background(J)J
+                        move-result-wide v$reg
+                    """,
+                )
             }
         }
-        val reloadPrimary = load.reload(register)
-            ?: throw PatchException("Dark palette background is loaded by ${load.opcode}, not a static field or a constant")
-        builder.addInstructions(constructorIndex + 1, reloadPrimary)
-
-        extraTargets.forEach { (reg, _) ->
-            builder.addInstructions(
-                constructorIndex,
-                """
-                    invoke-static/range { v$reg .. v${reg + 1} }, $AMOLED_THEME_CLASS->background(J)J
-                    move-result-wide v$reg
-                """,
-            )
-        }
-        builder.addInstructions(
-            constructorIndex,
-            """
-                invoke-static/range { v$register .. v${register + 1} }, $AMOLED_THEME_CLASS->background(J)J
-                move-result-wide v$register
-            """,
-        )
 
         val shadow = ContentShadowFingerprint.match().method
         shadow.instructions.withIndex()
