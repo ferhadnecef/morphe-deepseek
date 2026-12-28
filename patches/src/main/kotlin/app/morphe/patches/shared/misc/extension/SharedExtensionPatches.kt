@@ -17,10 +17,6 @@ internal val sharedActivityCallbacksAdapterExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-activity-callbacks-adapter.mpe")
 }
 
-internal val sharedAdmobExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-admob.mpe")
-}
-
 internal val sharedDimensionsExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-dimensions.mpe")
 }
@@ -49,15 +45,6 @@ internal val sharedMicroGStartupExtensionPatch = patch {
 
 internal val sharedHostedComponentsExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-hosted-components.mpe")
-}
-
-internal val sharedProxyHandlerExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-proxy-handler.mpe")
-}
-
-internal val sharedLiappPackageFilterExtensionPatch = patch {
-    dependsOn(sharedProxyHandlerExtensionPatch)
-    extendWithLicensed("extensions/hxreborn/shared-liapp-package-filter.mpe")
 }
 
 internal val sharedStreamsExtensionPatch = patch {

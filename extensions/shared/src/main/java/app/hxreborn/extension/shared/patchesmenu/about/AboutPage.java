@@ -148,14 +148,6 @@ final class AboutPage {
     private View patchesCard() {
         LinearLayout group = this.rows.card();
         this.rows.addRow(group, patchStatusRow(this.content));
-        LinearLayout changelog = IconRow.create(this.content.host, AboutIcons.history(this.style.primaryText),
-                this.content.text("hx_menu_changelog", CHANGELOG),
-                this.content.text("hx_menu_changelog_summary", CHANGELOG_SUMMARY));
-        IconRow.addTrailingIcon(this.content.host, changelog, this.content.check.isEnabled()
-                ? AboutIcons.chevron(this.style.secondaryText) : AboutIcons.external(this.style.secondaryText));
-        changelog.setOnClickListener((view) -> ChangelogPage.open(this.content));
-        PageRoutes.opener(changelog, ChangelogPage.ROUTE);
-        this.rows.addRow(group, changelog);
         return group;
     }
 

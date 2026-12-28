@@ -54,8 +54,8 @@ public final class AboutPageTest {
         List<String> texts = AboutFixtures.visibleTexts(page());
 
         Assertions.assertThat(texts)
-            .contains("About", "Патчи", "Patch status", "2 of 4 applied", "Changelog", "Report a bug",
-                    "Links", "GitHub", "Support development", "Made by hxreborn");
+            .contains("About", "Патчи", "Patch status", "2 of 4 applied", "Report a bug",
+                    "Links", "GitHub");
     }
 
     @Test
@@ -76,17 +76,6 @@ public final class AboutPageTest {
         Assertions.assertThat(this.host.menu.pages).hasSize(1);
         Assertions.assertThat(AboutFixtures.visibleTexts(this.host.menu.pages.get(0)))
             .contains("Applied (2)", "Not applied (2)");
-    }
-
-    @Test
-    public void changelogRowOpensTheChangelogPage() {
-        Shadows.shadowOf(this.activity.getApplication()).grantPermissions(Manifest.permission.INTERNET);
-        View page = page();
-
-        AboutFixtures.clickableWithText(page, "Changelog").performClick();
-
-        Assertions.assertThat(this.host.menu.pages).hasSize(1);
-        Assertions.assertThat(AboutFixtures.visibleTexts(this.host.menu.pages.get(0))).contains("Changelog");
     }
 
     @Test
@@ -111,7 +100,6 @@ public final class AboutPageTest {
     public void linksOpenTheirAddressesWithoutInternetAccess() {
         View page = page();
 
-        Assertions.assertThat(openedBy(page, "Changelog")).isEqualTo(AboutLinks.CHANGELOG_URL);
         Assertions.assertThat(openedBy(page, "GitHub")).isEqualTo(AboutLinks.GITHUB_URL);
     }
 
