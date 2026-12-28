@@ -27,6 +27,7 @@ import app.morphe.patches.all.misc.resources.setAddResourceLocale
 import app.morphe.patches.deepseek.shared.DEEPSEEK_SETTINGS_CLASS
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.shared.misc.extension.deepseekSettingsExtensionPatch
+import app.morphe.patches.shared.misc.extension.sharedDocumentPickerExtensionPatch
 import app.morphe.patches.shared.misc.extension.sharedPatchesAboutExtensionPatch
 import app.morphe.patches.shared.misc.hostedcomponents.CORE_COMPONENT_FACTORY
 import app.morphe.patches.shared.misc.hostedcomponents.ComponentHost
@@ -102,6 +103,7 @@ internal val patchesSettingsPatch = patch {
         deepseekSettingsExtensionPatch,
         hostedComponents.patch,
         sharedPatchesAboutExtensionPatch,
+        sharedDocumentPickerExtensionPatch,
     )
     dependsOn(
         patch {
