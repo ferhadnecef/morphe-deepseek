@@ -21,16 +21,8 @@ internal val sharedAdmobExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-admob.mpe")
 }
 
-internal val sharedSignInTokenExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-sign-in-token.mpe")
-}
-
 internal val sharedDimensionsExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-dimensions.mpe")
-}
-
-internal val sharedUnlockPremiumExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-unlock-premium.mpe")
 }
 
 internal val sharedGmsSignInExtensionPatch = patch {
@@ -55,10 +47,6 @@ internal val sharedMicroGStartupExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-microg-startup.mpe")
 }
 
-internal val sharedInstalledCertificateExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-installed-certificate.mpe")
-}
-
 internal val sharedHostedComponentsExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-hosted-components.mpe")
 }
@@ -72,32 +60,8 @@ internal val sharedLiappPackageFilterExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-liapp-package-filter.mpe")
 }
 
-internal val sharedColorResourceTableExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-color-resource-table.mpe")
-}
-
-internal val sharedRevenuecatExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-revenuecat.mpe")
-}
-
-internal val sharedSecurityContextExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-security-context.mpe")
-}
-
-internal val sharedSignatureExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-signature.mpe")
-}
-
 internal val sharedStreamsExtensionPatch = patch {
     extendWithLicensed("extensions/hxreborn/shared-streams.mpe")
-}
-
-internal val sharedOsmTilesExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-osm-tiles.mpe")
-}
-
-internal val sharedRemoveScreenshotRestrictionExtensionPatch = patch {
-    extendWithLicensed("extensions/hxreborn/shared-remove-screenshot-restriction.mpe")
 }
 
 internal val sharedVersionCodeExtensionPatch = patch {
@@ -137,14 +101,4 @@ internal val sharedDocumentPickerExtensionPatch = patch {
 internal val sharedPatchesSavedDataExtensionPatch = patch {
     dependsOn(sharedPatchesMenuExtensionPatch, sharedDocumentPickerExtensionPatch)
     extendWithLicensed("extensions/hxreborn/shared-patches-saved-data.mpe")
-}
-
-internal val sharedGlassNavigationExtensionPatch = patch {
-    dependsOn(sharedDimensionsExtensionPatch, sharedNightModeExtensionPatch, sharedPatchesMenuExtensionPatch)
-    extendWithLicensed("extensions/hxreborn/shared-glass-navigation.mpe")
-}
-
-internal val sharedGlassActionButtonExtensionPatch = patch {
-    dependsOn(sharedGlassNavigationExtensionPatch)
-    extendWithLicensed("extensions/hxreborn/shared-glass-action-button.mpe")
 }
