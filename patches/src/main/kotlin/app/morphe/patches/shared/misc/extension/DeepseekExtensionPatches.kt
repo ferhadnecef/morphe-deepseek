@@ -14,6 +14,7 @@ internal val deepseekSettingsExtensionPatch = patch {
         sharedPatchesMenuExtensionPatch,
         sharedHostedComponentsExtensionPatch,
         sharedNightModeExtensionPatch,
+        sharedDocumentPickerExtensionPatch,
         sharedDimensionsExtensionPatch,
         sharedActivityCallbacksAdapterExtensionPatch,
     )
