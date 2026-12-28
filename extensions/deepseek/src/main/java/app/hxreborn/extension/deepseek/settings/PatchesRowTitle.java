@@ -25,7 +25,7 @@ public final class PatchesRowTitle {
 
     public static final PatchesRowTitle INSTANCE = new PatchesRowTitle();
 
-    private static final String SETTINGS_ROW_TITLE = "hxreborn patches";
+    private static final String SETTINGS_ROW_TITLE = "Патчи";
 
     private PatchesRowTitle() {
     }

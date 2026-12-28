@@ -54,7 +54,7 @@ public final class AboutPageTest {
         List<String> texts = AboutFixtures.visibleTexts(page());
 
         Assertions.assertThat(texts)
-            .contains("About", "hxreborn patches", "Patch status", "2 of 4 applied", "Changelog", "Report a bug",
+            .contains("About", "Патчи", "Patch status", "2 of 4 applied", "Changelog", "Report a bug",
                     "Links", "GitHub", "Support development", "Made by hxreborn");
     }
 
@@ -113,8 +113,6 @@ public final class AboutPageTest {
 
         Assertions.assertThat(openedBy(page, "Changelog")).isEqualTo(AboutLinks.CHANGELOG_URL);
         Assertions.assertThat(openedBy(page, "GitHub")).isEqualTo(AboutLinks.GITHUB_URL);
-        Assertions.assertThat(openedBy(page, "Support development")).isEqualTo(AboutLinks.KOFI_URL);
-        Assertions.assertThat(openedBy(page, "Made by hxreborn")).isEqualTo(AboutLinks.AUTHOR_URL);
     }
 
     @Test

@@ -101,7 +101,7 @@ public final class AboutMenuRowTest {
 
         Assertions.assertThat(this.host.menu.pages).hasSize(1);
         Assertions.assertThat(AboutFixtures.visibleTexts(this.host.menu.pages.get(0)))
-            .contains("About", "hxreborn patches");
+            .contains("About", "Патчи");
     }
 
 }

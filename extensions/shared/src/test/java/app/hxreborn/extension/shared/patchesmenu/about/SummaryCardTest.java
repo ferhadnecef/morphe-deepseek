@@ -78,7 +78,7 @@ public final class SummaryCardTest {
         List<String> texts = AboutFixtures.visibleTexts(card());
 
         Assertions.assertThat(texts)
-            .contains("hxreborn patches", "Pre-release", AboutFixtures.BUNDLE, "Pepper 8.22.05", "Supported");
+            .contains("Патчи", "Pre-release", AboutFixtures.BUNDLE, "Pepper 8.22.05", "Supported");
     }
 
     @Test

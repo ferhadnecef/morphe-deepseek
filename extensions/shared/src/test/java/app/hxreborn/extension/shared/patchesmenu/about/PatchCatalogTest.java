@@ -72,7 +72,7 @@ public final class PatchCatalogTest {
         String text = catalog().copyText("Pepper 8.22.05", "1.94.0-dev.9", Collections.emptyMap());
 
         Assertions.assertThat(text)
-            .isEqualTo("Pepper 8.22.05\nhxreborn patches 1.94.0-dev.9\nApplied (2)\n"
+            .isEqualTo("Pepper 8.22.05\nПатчи 1.94.0-dev.9\nApplied (2)\n"
                     + "- AMOLED dark theme\n- Show event icons\nNot applied (2)\n- disable analytics\n"
                     + "- Material You accent");
     }
@@ -93,7 +93,7 @@ public final class PatchCatalogTest {
         PatchCatalog catalog = PatchCatalog.parse("One\tfirst", new HashSet<>(Arrays.asList("One")));
 
         Assertions.assertThat(catalog.copyText("App 1", "2.0", Collections.emptyMap()))
-            .isEqualTo("App 1\nhxreborn patches 2.0\nApplied (1)\n- One");
+            .isEqualTo("App 1\nПатчи 2.0\nApplied (1)\n- One");
     }
 
     @Test

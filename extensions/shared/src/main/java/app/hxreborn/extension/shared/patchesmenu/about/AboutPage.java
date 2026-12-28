@@ -129,7 +129,6 @@ final class AboutPage {
         column.addView(generalCard());
         column.addView(this.rows.sectionHeader(this.content.text("hx_menu_links", LINKS)));
         column.addView(new LinkButtons(this.content));
-        AboutFooter.addTo(column, this.content);
         String title = this.content.text("hx_menu_about", TITLE);
         return ChristmasSeason.isNow() ? PageFrame.createForChristmas(this.content.host, title, column)
                 : PageFrame.create(this.content.host, title, null, column);

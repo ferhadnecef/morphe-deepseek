@@ -132,7 +132,7 @@ public final class PatchStatusPageTest {
 
         ClipboardManager clipboard = this.activity.getSystemService(ClipboardManager.class);
         Assertions.assertThat(clipboard.getPrimaryClip().getItemAt(0).getText().toString())
-            .isEqualTo("Pepper 8.22.05\nhxreborn patches 1.94.0-dev.9\nApplied (1)\n- AMOLED dark theme\n"
+            .isEqualTo("Pepper 8.22.05\nПатчи 1.94.0-dev.9\nApplied (1)\n- AMOLED dark theme\n"
                     + "Not applied (3)\n- Disable analytics\n- Material You accent\n- Show event icons");
     }
 

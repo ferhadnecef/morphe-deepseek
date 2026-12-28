@@ -82,10 +82,6 @@ final class LinkButtons extends LinearLayout {
                 content.text("hx_menu_report_bug_summary", REPORT_BUG_SUMMARY),
                 (view) -> BugReportDialog.show(content)));
         addView(this.topButtons, fullWidth());
-        View support = button(AboutIcons.coffee(iconColor), content.text("hx_menu_support", SUPPORT), SUPPORT_ADDRESS,
-                (view) -> AboutLinks.openUrl(getContext(), AboutLinks.KOFI_URL));
-        support.setBackground(surface(false, false, true, true));
-        addView(support, fullWidth());
         arrangeTopButtons(HORIZONTAL);
     }
 
@@ -121,9 +117,11 @@ final class LinkButtons extends LinearLayout {
         }
         boolean rightToLeft = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         this.topButtons.getChildAt(0)
-            .setBackground(surface(!sideBySide || !rightToLeft, !sideBySide || rightToLeft, false, false));
+            .setBackground(surface(!sideBySide || !rightToLeft, !sideBySide || rightToLeft,
+                    !sideBySide ? false : !rightToLeft, !sideBySide ? false : rightToLeft));
         this.topButtons.getChildAt(1)
-            .setBackground(surface(sideBySide && rightToLeft, sideBySide && !rightToLeft, false, false));
+            .setBackground(surface(sideBySide && rightToLeft, sideBySide && !rightToLeft,
+                    !sideBySide || rightToLeft, !sideBySide || !rightToLeft));
     }
 
     private View button(Drawable icon, String label, String summary, View.OnClickListener action) {

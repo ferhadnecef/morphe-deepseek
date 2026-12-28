@@ -83,7 +83,7 @@ final class PatchCatalog {
     String copyText(String appLabel, String bundleVersion, Map<String, String> stateLabels) {
         StringBuilder text = new StringBuilder();
         text.append(appLabel).append('\n');
-        text.append("hxreborn patches ").append(bundleVersion);
+        text.append("Патчи ").append(bundleVersion);
         appendSection(text, "Applied", this.applied, stateLabels);
         appendSection(text, "Not applied", this.notApplied, stateLabels);
         return text.toString();
