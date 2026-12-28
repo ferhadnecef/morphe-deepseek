@@ -100,10 +100,10 @@ internal class ExtensionDescriptorsTest {
     @Test
     fun `reports a call whose parameters do not match the extension`() {
         val real = extensionMethods.entries.first { (type, methods) ->
-            type.startsWith("Lapp/hxreborn/extension/") && methods.any { it.startsWith("grantEntitlement(") }
+            type.startsWith("Lapp/hxreborn/extension/") && methods.any { it.startsWith("isInstalled(") }
         }
 
-        val scanned = scan("""invoke-static { v0 }, ${real.key}->grantEntitlement(Ljava/lang/Object;)V""")
+        val scanned = scan("""invoke-static { v0 }, ${real.key}->isInstalled(Ljava/lang/Object;)V""")
 
         assertEquals(1, scanned.calls)
         assertEquals(1, scanned.problems.size)
