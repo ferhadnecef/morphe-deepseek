@@ -31,11 +31,21 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :patches:test :patches:buildAndroid :patches:generatePatchesList --no-configuration-cache --console=plain
 
-      - name: Get version
+      - name: Get version and update bundle manifest
         id: version
         run: |
           VERSION=$(grep '^version =' gradle.properties | cut -d '=' -f 2 | tr -d ' ')
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          CREATED_AT=$(date -u +"%Y-%m-%dT%H:%M:%S")
+          cat > patches-bundle.json <<EOF
+          {
+            "created_at": "${CREATED_AT}",
+            "description": "DeepSeek patches for Morphe (forked from hxreborn/morphe-patches) with Morphe MicroG 8 support.",
+            "download_url": "https://github.com/${{ github.repository }}/releases/download/v${VERSION}/patches-${VERSION}.mpp",
+            "signature_download_url": "",
+            "version": "${VERSION}"
+          }
+          EOF
           ls -la patches/build/libs/
 
       - name: Publish Release
