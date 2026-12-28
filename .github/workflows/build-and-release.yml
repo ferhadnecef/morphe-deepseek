@@ -31,6 +31,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :patches:test :patches:buildAndroid :patches:generatePatchesList --no-configuration-cache --console=plain
 
+      - name: Dump failed test reports
+        if: failure()
+        run: |
+          for f in patches/build/test-results/test/TEST-*.xml; do
+            if grep -q "<failure" "$f"; then
+              echo "=== $f ==="
+              cat "$f"
+            fi
+          done
+
       - name: Get version and update bundle manifest
         id: version
         run: |
