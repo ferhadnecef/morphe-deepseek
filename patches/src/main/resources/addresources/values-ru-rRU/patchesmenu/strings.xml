@@ -39,8 +39,8 @@
   <string name="hx_menu_patches_applied">Применено %1$d из %2$d</string>
   <string name="hx_menu_applied">Применено</string>
   <string name="hx_menu_not_applied">Не применено</string>
-  <string name="hx_menu_on">Вкл.</string>
-  <string name="hx_menu_off">Выкл.</string>
+  <string name="hx_menu_on">Включено</string>
+  <string name="hx_menu_off">Выключено</string>
   <string name="hx_menu_copy_patch_status">Копировать статус патчей</string>
   <string name="hx_menu_copied">Скопировано</string>
   <string name="hx_menu_changelog">Изменения</string>
