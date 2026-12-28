@@ -17,6 +17,8 @@ import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
 import app.morphe.patches.deepseek.misc.settings.patchesSettingsPatch
+import app.morphe.patches.deepseek.misc.wallpaper.AppEntryBackgroundFingerprint
+import app.morphe.patches.deepseek.misc.wallpaper.ContentShadowFingerprint
 import app.morphe.patches.deepseek.shared.markPatchApplied
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.shared.misc.extension.deepseekThemeExtensionPatch
@@ -68,6 +70,8 @@ private const val OBJECT_REGISTER_COUNT = 1
 
 private const val WIDE_REGISTER_COUNT = 2
 
+private const val SHADOW_COLOR = 0x1000L shl 48
+
 private fun Long.toArgb() = if (this and LOW_WORD_MASK == 0L) this ushr PACKED_COLOR_SHIFT else this
 
 private fun Long.toSmaliLiteral() = "${if (this < 0) "-" else ""}0x${abs(this).toString(16)}L"
@@ -102,8 +106,9 @@ private fun Method.argbWrittenTo(register: Int, before: Int): Long? {
 
 private fun Instruction.reload(register: Int) = when (opcode) {
     Opcode.SGET_WIDE -> "sget-wide v$register, ${descriptor(getReference<FieldReference>()!!)}"
-    Opcode.CONST_WIDE -> "const-wide v$register, ${(this as WideLiteralInstruction).wideLiteral.toSmaliLiteral()}"
-    else -> throw PatchException("Dark palette background is loaded by $opcode, not a static field or a constant")
+    Opcode.CONST_WIDE, Opcode.CONST_WIDE_16, Opcode.CONST_WIDE_32, Opcode.CONST_WIDE_HIGH16 ->
+        "const-wide v$register, ${(this as WideLiteralInstruction).wideLiteral.toSmaliLiteral()}"
+    else -> null
 }
 
 private val splashBackgroundPatch = patch {
@@ -126,12 +131,35 @@ private val splashBackgroundPatch = patch {
     }
 }
 
+private fun findGroupedArgumentIndex(paletteClass: String, groupedField: FieldReference): Int? {
+    if (groupedField.definingClass != paletteClass) return null
+    val ctor = classDefBy(paletteClass).methods.firstOrNull { method ->
+        method.name == "<init>" &&
+            method.parameterTypes.size == PALETTE_CONSTRUCTOR_PARAMETER_COUNT &&
+            method.parameterTypes.all { it == "J" }
+    } ?: return null
+    val instructions = ctor.implementation?.instructions ?: return null
+    val paramStart = ctor.implementation!!.registerCount - PALETTE_CONSTRUCTOR_PARAMETER_COUNT * WIDE_REGISTER_COUNT - OBJECT_REGISTER_COUNT
+    for (instruction in instructions) {
+        if (instruction.opcode == Opcode.IPUT_WIDE &&
+            instruction.getReference<FieldReference>()?.name == groupedField.name
+        ) {
+            val reg = (instruction as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction).registerA
+            val offset = reg - (paramStart + OBJECT_REGISTER_COUNT)
+            if (offset >= 0 && offset % WIDE_REGISTER_COUNT == 0) {
+                val argIdx = offset / WIDE_REGISTER_COUNT
+                if (argIdx in 0 until PALETTE_CONSTRUCTOR_PARAMETER_COUNT) return argIdx
+            }
+        }
+    }
+    return null
+}
+
 @Suppress("unused")
 val amoledThemePatch: Patch = patch(
     name = "AMOLED dark theme",
-    description = "Replaces the dark theme page background with pure black on the chat, drawer and welcome pages and " +
-        "leaves in-app Settings pages dark grey. The dark launch screen is black whatever the menu switch says, " +
-        "because the switch controls only the chat and drawer pages.",
+    description = "Replaces the dark theme page background with pure black across chat, drawer, welcome and Settings pages. " +
+        "The dark launch screen is black whatever the menu switch says.",
     default = false,
 ) {
     compatibleWith(*AppCompatibilities.DEEPSEEK_APPS)
@@ -164,7 +192,34 @@ val amoledThemePatch: Patch = patch(
         }
         val load = builder.getInstruction(loadIndex)
 
-        builder.addInstructions(constructorIndex + 1, load.reload(register))
+        val groupedField = AppEntryBackgroundFingerprint.match().instructionMatches[1]
+            .instruction.getReference<FieldReference>()
+        val paletteType = builder.returnType
+        val groupedArgIndex = groupedField?.let { findGroupedArgumentIndex(paletteType, it) }
+            ?.takeIf { it != BACKGROUND_ARGUMENT }
+        val groupedRegister = groupedArgIndex?.let {
+            arguments.startRegister + OBJECT_REGISTER_COUNT + it * WIDE_REGISTER_COUNT
+        }
+        val groupedLoad = groupedRegister?.let { reg ->
+            builder.indexOfLastWriteOrNull(reg, constructorIndex)?.let { idx ->
+                builder.getInstruction(idx)
+            }
+        }
+
+        groupedLoad?.reload(groupedRegister!!)?.let { builder.addInstructions(constructorIndex + 1, it) }
+        val reloadPrimary = load.reload(register)
+            ?: throw PatchException("Dark palette background is loaded by ${load.opcode}, not a static field or a constant")
+        builder.addInstructions(constructorIndex + 1, reloadPrimary)
+
+        if (groupedLoad != null && groupedRegister != null) {
+            builder.addInstructions(
+                constructorIndex,
+                """
+                    invoke-static/range { v$groupedRegister .. v${groupedRegister + 1} }, $AMOLED_THEME_CLASS->background(J)J
+                    move-result-wide v$groupedRegister
+                """,
+            )
+        }
         builder.addInstructions(
             constructorIndex,
             """
@@ -172,5 +227,24 @@ val amoledThemePatch: Patch = patch(
                 move-result-wide v$register
             """,
         )
+
+        val shadow = ContentShadowFingerprint.match().method
+        shadow.instructions.withIndex()
+            .filter { (_, instruction) ->
+                instruction.opcode == Opcode.CONST_WIDE_HIGH16 &&
+                    (instruction as WideLiteralInstruction).wideLiteral == SHADOW_COLOR
+            }
+            .map { it.index }
+            .asReversed()
+            .forEach { index ->
+                val reg = shadow.getInstruction<OneRegisterInstruction>(index).registerA
+                shadow.addInstructions(
+                    index + 1,
+                    """
+                        invoke-static { v$reg, v${reg + 1} }, $AMOLED_THEME_CLASS->shadow(J)J
+                        move-result-wide v$reg
+                    """,
+                )
+            }
     }
 }

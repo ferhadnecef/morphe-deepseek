@@ -198,6 +198,7 @@ val glassThemePatch: Patch = patch(
             """,
         )
         appEntry.method.hookColor(appRead, PAGE_BACKGROUND_HOOK)
+        appEntry.method.hookColor(groupedRead, PAGE_BACKGROUND_HOOK)
         chatPage.method.hookColor(pageRead, TRANSPARENT_BACKGROUND_HOOK)
         scaffold.method.hookColor(scaffoldRead, TRANSPARENT_BACKGROUND_HOOK)
 

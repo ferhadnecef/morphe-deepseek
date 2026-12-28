@@ -34,4 +34,8 @@ public final class AmoledTheme {
         return PatchSettings.amoledTheme() ? COMPOSE_BLACK : color;
     }
 
+    public static long shadow(long color) {
+        return PatchSettings.amoledTheme() ? 0L : color;
+    }
+
 }
