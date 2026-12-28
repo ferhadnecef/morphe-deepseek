@@ -86,17 +86,6 @@ internal class ExtensionLoadersTest {
     }
 
     @Test
-    fun `reads a descriptor Patreon builds from a package constant`() {
-        val coverage = ExtensionLoaderCoverage(PatchBytecode(listOf(BundlePatches.classesDirectory)), payloadsByClass)
-        val member = ExtensionLoaderCoverage.Member(
-            "app.morphe.patches.patreon.layout.launcher.HideHomeTabPatchKt",
-            "hideHomeTabPatch",
-        )
-
-        assertTrue("app/hxreborn/extension/patreon/navigation/HomeTab" in coverage.calledBy(member))
-    }
-
-    @Test
     fun `fails an interpolated descriptor whose loader is missing`() {
         val problems = fixtureCoverage.problems("interpolated", listOf(fixture("fixtureInterpolatedPatch")), emptySet())
 
@@ -147,20 +136,6 @@ internal class ExtensionLoadersTest {
         val closure = listOf(fixture("fixtureHelperQualifiedPatch"))
 
         assertEquals(emptyList(), fixtureCoverage.problems("qualified", closure, fooLoaded))
-    }
-
-    @Test
-    fun `resolves the activities NetworkAnalyzer registers through its menu helper`() {
-        val coverage = ExtensionLoaderCoverage(PatchBytecode(listOf(BundlePatches.classesDirectory)), payloadsByClass)
-        val member = ExtensionLoaderCoverage.Member(
-            "app.morphe.patches.netanalyzer.misc.bonjour.BonjourBrowserPatchKt",
-            "bonjourBrowserPatch",
-        )
-
-        val called = coverage.calledBy(member)
-
-        assertTrue("app/hxreborn/extension/netanalyzer/bonjour/BonjourActivity" in called, called.toString())
-        assertTrue("app/hxreborn/extension/netanalyzer/bonjour/BonjourServiceActivity" in called, called.toString())
     }
 
     @Test

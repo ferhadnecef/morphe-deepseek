@@ -41,7 +41,7 @@ internal class PatchMetadataTest {
             name = "Selected \"feature\"",
             description = "Preserves backslashes \\.\nIncludes the full caveat.",
         ) {
-            execute { markPatchApplied("disableAnalytics", selectedPatch) }
+            execute { markPatchApplied("gmsCoreSupport", selectedPatch) }
         }
 
         // when
@@ -49,7 +49,7 @@ internal class PatchMetadataTest {
 
         // then
         assertEquals(
-            listOf("disableAnalytics", selectedPatch.name, selectedPatch.description),
+            listOf("gmsCoreSupport", selectedPatch.name, selectedPatch.description),
             metadata.strings(),
         )
         assertEquals(Opcode.CONST_4, metadata[metadata.lastIndex - 1].opcode)
@@ -63,8 +63,8 @@ internal class PatchMetadataTest {
         selectedPatch = patch(name = "Selected feature", description = "Unused description.") {
             execute {
                 addAppliedPatchMetadata(
-                    "Lapp/hxreborn/extension/aliexpress/settings/AppliedPatches;",
-                    "disableAnalytics",
+                    "Lapp/hxreborn/extension/deepseek/settings/AppliedPatches;",
+                    "gmsCoreSupport",
                     selectedPatch,
                     withDescription = false,
                 )
@@ -75,7 +75,7 @@ internal class PatchMetadataTest {
         val metadata = metadataInstructions(selectedPatch)
 
         // then
-        assertEquals(listOf("disableAnalytics", selectedPatch.name), metadata.strings())
+        assertEquals(listOf("gmsCoreSupport", selectedPatch.name), metadata.strings())
         assertEquals(2, metadata.count { it.opcode == Opcode.CONST_4 })
     }
 
@@ -84,17 +84,17 @@ internal class PatchMetadataTest {
         lateinit var first: Patch
         lateinit var second: Patch
         first = patch(name = "First", description = "First description") {
-            execute { markPatchApplied("disableAnalytics", first) }
+            execute { markPatchApplied("gmsCoreSupport", first) }
         }
         second = patch(name = "Second", description = "Second description") {
             dependsOn(first)
-            execute { markPatchApplied("removeSponsoredItems", second) }
+            execute { markPatchApplied("amoledTheme", second) }
         }
 
         assertEquals(
             listOf(
-                "removeSponsoredItems", second.name, second.description,
-                "disableAnalytics", first.name, first.description,
+                "amoledTheme", second.name, second.description,
+                "gmsCoreSupport", first.name, first.description,
             ),
             metadataInstructions(second).strings(),
         )

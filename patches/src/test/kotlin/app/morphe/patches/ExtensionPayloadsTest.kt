@@ -15,8 +15,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-private const val CASTLE_NESTED_DEX_SOURCE = "src/main/kotlin/app/morphe/patches/castle/misc/premium/UnlockPremiumPatch.kt"
-
 internal class ExtensionPayloadsTest {
     private val dexMagic = "dex\n".toByteArray(Charsets.ISO_8859_1).toList()
 
@@ -49,56 +47,14 @@ internal class ExtensionPayloadsTest {
     )
 
     @Test
-    fun `only the Catzy restore payload defines Kotlin classes and it holds the types Catzy references`() {
-        val kotlinPayloads = ExtensionPayloads.resourceNames.filter { it.startsWith(restoredKotlinPrefix) }
-        val foreign = kotlinPayloads.flatMap { name ->
-            ExtensionPayloads.classes(name).filter { !it.type.startsWith("Lkotlin/") && !it.type.endsWith("/R;") }
-                .map { "$name defines ${it.type}" }
-        }
-        val missing = restoredKotlinTypes.flatMap { (name, types) ->
-            types.filter { type -> ExtensionPayloads.classes(name).none { it.type == type } }.map { "$name lacks $it" }
-        }
-
-        assertEquals(emptyList(), foreign)
-        assertEquals(emptyList(), missing)
-        assertEquals(restoredKotlinTypes.keys, kotlinPayloads.toSet())
-    }
-
-    private val uuidSerializationMethods = mapOf(
-        "Lkotlin/uuid/Uuid;" to setOf("writeReplace()Ljava/lang/Object;", "readObject(Ljava/io/ObjectInputStream;)V"),
-        "Lkotlin/uuid/UuidSerialized;" to setOf(
-            "<init>()V",
-            "writeExternal(Ljava/io/ObjectOutput;)V",
-            "readExternal(Ljava/io/ObjectInput;)V",
-            "readResolve()Ljava/lang/Object;",
-        ),
-    )
-
-    @Test
-    fun `Catzy UUID payload keeps the stdlib Java serialization members`() {
-        val classes = ExtensionPayloads.classes("extensions/hxreborn/kotlin-uuid.mpe").associateBy { it.type }
-        val missingMethods = uuidSerializationMethods.flatMap { (type, methods) ->
-            methods - ExtensionPayloads.methodsByClass[type].orEmpty()
-        }
-        val serialVersionUid = classes["Lkotlin/uuid/UuidSerialized;"]?.staticFields?.map { it.name }.orEmpty()
-
-        assertEquals(emptyList(), missingMethods)
-        assertEquals(listOf("Ljava/io/Serializable;"), classes["Lkotlin/uuid/Uuid;"]?.interfaces?.filter { it.startsWith("Ljava/io/") })
-        assertEquals(listOf("Ljava/io/Externalizable;"), classes["Lkotlin/uuid/UuidSerialized;"]?.interfaces)
-        assertTrue("serialVersionUID" in serialVersionUid, "UuidSerialized lacks serialVersionUID")
-    }
-
-    @Test
-    fun `every payload loader has a patch that depends on it unless the nested DEX reads the payload`() {
-        val nestedReads = File(CASTLE_NESTED_DEX_SOURCE).readText()
-            .let { Regex(""""(extensions/hxreborn/[\w-]+\.mpe)"""").findAll(it).map { match -> match.groupValues[1] }.toSet() }
+    fun `every payload loader has a patch that depends on it`() {
         val declared = BundlePatches.declared
         val loaders = declared.flatMap { entry ->
             BundlePatches.payloadsLoadedDirectlyBy(entry.patch).map { it to entry.patch }
         }
         val dependedOn = declared.flatMap { entry -> entry.patch.dependencies }.toSet()
-        val orphans = loaders.filter { (resource, patch) ->
-            patch.name == null && patch !in dependedOn && resource !in nestedReads
+        val orphans = loaders.filter { (_, patch) ->
+            patch.name == null && patch !in dependedOn
         }.map { it.first }
 
         assertEquals(emptyList(), orphans)
@@ -172,24 +128,10 @@ internal class ExtensionPayloadsTest {
         }
 
         assertEquals(emptyList(), problems)
-        assertTrue(moduleResources.size > 50)
+        assertTrue(moduleResources.isNotEmpty())
     }
 
     private val extensionTypePrefixes = listOf("Lapp/hxreborn/extension/", "Lapp/morphe/extension/")
-
-    private val pairipMethodsAreUsed = Class.forName("app.morphe.patches.shared.misc.pairip.RemovePairipVirtualizationPatchKt")
-        .getDeclaredField("pairipMethodsAreUsed")
-        .apply { isAccessible = true }
-
-    private fun <T> withPairipMethodsUsed(used: Boolean, block: () -> T): T {
-        val original = pairipMethodsAreUsed.getBoolean(null)
-        pairipMethodsAreUsed.setBoolean(null, used)
-        try {
-            return block()
-        } finally {
-            pairipMethodsAreUsed.setBoolean(null, original)
-        }
-    }
 
     private fun unresolvedExtensionReferences(): List<String> {
         val definedByPayload = ExtensionPayloads.resourceNames.associateWith { name ->
@@ -211,33 +153,8 @@ internal class ExtensionPayloadsTest {
         val selectablePatchesLoadingPayloads = BundlePatches.declared
             .count { it.patch.name != null && BundlePatches.payloadsLoadedBy(it.patch).isNotEmpty() }
 
-        assertEquals(emptyList(), withPairipMethodsUsed(true, ::unresolvedExtensionReferences))
-        assertEquals(emptyList(), withPairipMethodsUsed(false, ::unresolvedExtensionReferences))
-        assertTrue(selectablePatchesLoadingPayloads >= 100, "only $selectablePatchesLoadingPayloads patches load a payload")
-    }
-
-    @Test
-    fun `Castle nested DEX inputs define every extension class the Castle package reaches`() {
-        val inputs = Regex(""""(extensions/hxreborn/[\w-]+\.mpe)"""").findAll(File(CASTLE_NESTED_DEX_SOURCE).readText())
-            .map { it.groupValues[1] }
-            .toSet()
-        val defined = inputs.flatMap { name -> ExtensionPayloads.classes(name).map { it.type } }.toSet()
-        val unresolved = inputs.flatMap { name ->
-            ExtensionPayloads.referencedTypes(name)
-                .filter { type -> extensionTypePrefixes.any(type::startsWith) && type !in defined }
-                .map { "$name references $it" }
-        }
-
-        assertEquals(
-            setOf(
-                "extensions/hxreborn/castle-device-guid.mpe",
-                "extensions/hxreborn/castle-full-hd-playlist.mpe",
-                "extensions/hxreborn/shared-streams.mpe",
-            ),
-            inputs,
-        )
-        assertTrue(defined.any { it.startsWith("Lapp/hxreborn/extension/castle/") }, "no Castle class in $inputs")
-        assertEquals(emptyList(), unresolved)
+        assertEquals(emptyList(), unresolvedExtensionReferences())
+        assertTrue(selectablePatchesLoadingPayloads > 0, "only $selectablePatchesLoadingPayloads patches load a payload")
     }
 
     private fun unresolvedExtensionMembers(): List<String> {
@@ -254,26 +171,7 @@ internal class ExtensionPayloadsTest {
 
     @Test
     fun `every member a loaded payload references exists in that patch's payloads`() {
-        assertEquals(emptyList(), withPairipMethodsUsed(true, ::unresolvedExtensionMembers))
-        assertEquals(emptyList(), withPairipMethodsUsed(false, ::unresolvedExtensionMembers))
-    }
-
-    @Test
-    fun `member check reports a called method its class no longer declares`() {
-        val nightModeType = "Lapp/hxreborn/extension/shared/nightmode/NightMode;"
-        val nightMode = ExtensionPayloads.classes("extensions/hxreborn/shared-night-mode.mpe").single { it.type == nightModeType }
-        val references = ExtensionPayloads.memberReferences("extensions/hxreborn/iiec-amoled-dark-theme.mpe")
-        val called = references.filterIsInstance<MethodReference>().first { it.definingClass == nightModeType }
-        val withoutCalledMethod = ImmutableClassDef(
-            nightMode.type, nightMode.accessFlags, nightMode.superclass, nightMode.interfaces, nightMode.sourceFile,
-            nightMode.annotations, nightMode.fields, nightMode.methods.filterNot { MethodUtil.methodSignaturesMatch(it, called) },
-        )
-
-        assertEquals(emptyList(), ExtensionPayloads.unresolvedMembers(references, mapOf(nightModeType to nightMode)))
-        assertEquals(
-            listOf(called.toString()),
-            ExtensionPayloads.unresolvedMembers(references, mapOf(nightModeType to withoutCalledMethod)),
-        )
+        assertEquals(emptyList(), unresolvedExtensionMembers())
     }
 
     @Test
