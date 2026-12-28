@@ -315,4 +315,12 @@
   <string name="hx_deepseek_section_summary_storage">Statistics, backup, image cache</string>
   <string name="hx_deepseek_section_summary_accounts">Saved sign-ins, local API</string>
   <string name="hx_deepseek_section_summary_updates">Block the app\'s update prompts</string>
+  <string name="hx_deepseek_settings_backup_export">Export patch settings</string>
+  <string name="hx_deepseek_settings_backup_export_summary">Saves patch switches, sliders and text options to a JSON file</string>
+  <string name="hx_deepseek_settings_backup_import">Import patch settings</string>
+  <string name="hx_deepseek_settings_backup_import_summary">Restores patch settings from a saved JSON file</string>
+  <string name="hx_deepseek_settings_backup_exported">Patch settings exported</string>
+  <string name="hx_deepseek_settings_backup_export_failed">Failed to export patch settings</string>
+  <string name="hx_deepseek_settings_backup_imported">Patch settings restored. Restart the app to apply all changes</string>
+  <string name="hx_deepseek_settings_backup_import_failed">Failed to import patch settings</string>
 </resources>

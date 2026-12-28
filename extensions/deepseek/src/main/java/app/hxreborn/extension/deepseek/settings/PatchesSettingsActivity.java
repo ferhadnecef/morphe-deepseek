@@ -273,6 +273,8 @@ public final class PatchesSettingsActivity extends PatchesSettingsActivityBase {
         if (AppliedPatches.isApplied(AppliedPatches.CLEAR_OLD_CACHED_IMAGES)) {
             addCacheRow(storage, this, this::refreshContent);
         }
+        SettingsBackup.addRows(storage, this);
+        actionOnlyRows += 2;
         int resettableRows = -actionOnlyRows;
         for (SettingSection section : SettingSection.values()) {
             resettableRows += cards.card(section).getChildCount();
