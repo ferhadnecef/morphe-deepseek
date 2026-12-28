@@ -11,10 +11,8 @@ import app.morphe.patcher.Patcher
 import app.morphe.patcher.PatcherConfig
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.patch
-import app.morphe.patches.aliexpress.misc.settings.markPatchApplied
+import app.morphe.patches.deepseek.shared.markPatchApplied
 import app.morphe.patches.shared.misc.addAppliedPatchMetadata
-import app.morphe.patches.shared.misc.fillAppliedPatch
-import app.morphe.patches.shared.misc.proton.VPN_SETTINGS_CLASS
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
@@ -118,26 +116,6 @@ internal class PatchMetadataTest {
         assertEquals(true, generateSequence(failure) { it.cause }.any { it.message?.contains(MISSPELLED_KEY) == true })
     }
 
-    @Test
-    fun `fill legacy applied patch without description`() {
-        lateinit var selectedPatch: Patch
-        selectedPatch = patch(name = "Selected feature", description = "Unused description.") {
-            execute {
-                fillAppliedPatch(
-                    VPN_SETTINGS_CLASS,
-                    LEGACY_METHOD,
-                    selectedPatch,
-                    withDescription = false,
-                )
-            }
-        }
-
-        val methods = extensionMethods(selectedPatch, VPN_SETTINGS_CLASS, "proton-vpn-settings")
-        assertEquals(1, (methods.getValue(LEGACY_METHOD).first() as NarrowLiteralInstruction).narrowLiteral)
-        assertEquals(selectedPatch.name, methods.getValue("${LEGACY_METHOD}Name").strings().first())
-        assertEquals(emptyList(), methods.getValue("${LEGACY_METHOD}Description").strings())
-    }
-
     private fun List<Instruction>.strings() =
         mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string }
 
@@ -145,8 +123,8 @@ internal class PatchMetadataTest {
 
     private fun appliedPatchesMethods(patch: Patch) = extensionMethods(
         patch,
-        "Lapp/hxreborn/extension/aliexpress/settings/AppliedPatches;",
-        "aliexpress-settings",
+        "Lapp/hxreborn/extension/deepseek/settings/AppliedPatches;",
+        "deepseek-settings",
     )
 
     private fun extensionMethods(patch: Patch, type: String, extension: String): Map<String, List<Instruction>> =
@@ -166,7 +144,7 @@ internal class PatchMetadataTest {
 
     private fun <T> withFixturePatcher(
         patch: Patch,
-        extension: String = "aliexpress-settings",
+        extension: String = "deepseek-settings",
         block: (Patcher) -> T,
     ): T {
         val directory = Files.createTempDirectory("patch-metadata").toFile()
