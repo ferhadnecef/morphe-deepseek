@@ -74,6 +74,7 @@ public final class PatchesSettingsActivity extends PatchesSettingsActivityBase {
         super.onCreate(savedInstanceState);
         this.builtConfiguration = new Configuration(getResources().getConfiguration());
         getWindow().setBackgroundDrawable(new ColorDrawable(this.style.screenBackground));
+        applyGlassSettingsWindow(this, this.style.screenBackground);
         live = new WeakReference<>(this);
         Map<String, SettingValue> values = new LinkedHashMap<>(pendingImportValues);
         Map<String, String> failures = new LinkedHashMap<>(pendingImportFailures);
@@ -231,6 +232,9 @@ public final class PatchesSettingsActivity extends PatchesSettingsActivityBase {
         addSwitches(cards, SwitchSetting.SWIPE_TO_OPEN_SETTINGS, SwitchSetting.SWIPE_UP_FOR_NEW_CHAT);
         LinearLayout appearance = cards.card(SettingSection.APPEARANCE);
         addSwitches(cards, SwitchSetting.AMOLED_THEME);
+        if (AppliedPatches.isApplied(AppliedPatches.GLASS_THEME)) {
+            addGlassThemeRows(appearance, this, this::refreshContent);
+        }
         if (AppliedPatches.isApplied(AppliedPatches.CUSTOM_ACCENT_COLOR)) {
             addCustomAccentRow(appearance, this, this::refreshContent);
         }
@@ -335,6 +339,12 @@ public final class PatchesSettingsActivity extends PatchesSettingsActivityBase {
     }
 
     private static void addChatWallpaperRows(LinearLayout card, PatchesMenuScreen menu, Runnable refresh) {
+    }
+
+    private static void addGlassThemeRows(LinearLayout card, PatchesMenuScreen menu, Runnable refresh) {
+    }
+
+    private static void applyGlassSettingsWindow(Activity activity, int baseColor) {
     }
 
     private static void removeChatWallpaperPicture(Activity activity) {

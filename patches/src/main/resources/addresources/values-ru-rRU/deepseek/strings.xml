@@ -22,6 +22,13 @@
   <string name="hx_deepseek_section_appearance">Внешний вид</string>
   <string name="hx_patch_name_amoled_dark_theme">AMOLED-тема</string>
   <string name="hx_patch_description_amoled_dark_theme">Делает фон чатов в тёмной теме чисто чёрным</string>
+  <string name="hx_patch_name_glass_theme">Стеклянная тема</string>
+  <string name="hx_patch_description_glass_theme">Жидкое или матовое стекло с настройкой прозрачности</string>
+  <string name="hx_deepseek_glass_off">Выключено</string>
+  <string name="hx_deepseek_glass_liquid">Жидкое стекло</string>
+  <string name="hx_deepseek_glass_frosted">Матовое стекло</string>
+  <string name="hx_deepseek_glass_transparency">Прозрачность стекла</string>
+  <string name="hx_deepseek_glass_transparency_description">Задаёт уровень прозрачности стеклянного фона</string>
   <string name="hx_patch_name_show_copy_button_on_code_in_reasoning">Кнопка копирования кода в размышлениях</string>
   <string name="hx_patch_description_show_copy_button_on_code_in_reasoning">Добавляет кнопку «Копировать» к блокам кода в размышлениях</string>
   <string name="hx_patch_name_show_standard_home_greeting">Стандартное приветствие на главном экране</string>

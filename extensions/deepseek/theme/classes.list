@@ -5,3 +5,7 @@ app/hxreborn/extension/deepseek/theme/AccentRow
 app/hxreborn/extension/deepseek/theme/AccentSwatch
 app/hxreborn/extension/deepseek/theme/AccentTheme
 app/hxreborn/extension/deepseek/theme/AmoledTheme
+app/hxreborn/extension/deepseek/theme/GlassMode
+app/hxreborn/extension/deepseek/theme/GlassRows
+app/hxreborn/extension/deepseek/theme/GlassTheme
+app/hxreborn/extension/deepseek/theme/GlassTransparencySetting

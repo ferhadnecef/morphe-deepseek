@@ -62,6 +62,10 @@ public final class PatchSettings {
 
     public static final String AMOLED_THEME = "amoled_theme";
 
+    public static final String GLASS_THEME_STYLE = "glass_theme_style";
+
+    public static final String GLASS_THEME_TRANSPARENCY = "glass_theme_transparency";
+
     public static final String CACHE_CLEANUP_DAYS = "cache_cleanup_days";
 
     public static final String CACHE_LAST_CLEANUP = "cache_last_cleanup";

@@ -22,6 +22,13 @@
   <string name="hx_deepseek_section_appearance">Appearance</string>
   <string name="hx_patch_name_amoled_dark_theme">AMOLED dark theme</string>
   <string name="hx_patch_description_amoled_dark_theme">Makes dark chat pages pure black</string>
+  <string name="hx_patch_name_glass_theme">Glass theme</string>
+  <string name="hx_patch_description_glass_theme">Liquid or frosted glass background with transparency</string>
+  <string name="hx_deepseek_glass_off">Off</string>
+  <string name="hx_deepseek_glass_liquid">Liquid glass</string>
+  <string name="hx_deepseek_glass_frosted">Frosted glass</string>
+  <string name="hx_deepseek_glass_transparency">Glass transparency</string>
+  <string name="hx_deepseek_glass_transparency_description">Sets how transparent the glass background is</string>
   <string name="hx_patch_name_show_copy_button_on_code_in_reasoning">Show copy button on code in reasoning</string>
   <string name="hx_patch_description_show_copy_button_on_code_in_reasoning">Adds Copy buttons to code in reasoning</string>
   <string name="hx_patch_name_show_standard_home_greeting">Show standard home greeting</string>
