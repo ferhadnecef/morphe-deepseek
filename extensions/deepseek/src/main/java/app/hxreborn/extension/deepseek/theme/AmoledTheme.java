@@ -27,15 +27,26 @@ public final class AmoledTheme {
 
     private static final long COMPOSE_BLACK = 0xFF00000000000000L;
 
+    private static volatile Boolean cachedEnabled;
+
     private AmoledTheme() {
     }
 
+    private static boolean isEnabled() {
+        Boolean enabled = cachedEnabled;
+        if (enabled == null) {
+            enabled = PatchSettings.amoledTheme();
+            cachedEnabled = enabled;
+        }
+        return enabled;
+    }
+
     public static long background(long color) {
-        return PatchSettings.amoledTheme() ? COMPOSE_BLACK : color;
+        return isEnabled() ? COMPOSE_BLACK : color;
     }
 
     public static long shadow(long color) {
-        return PatchSettings.amoledTheme() ? 0L : color;
+        return isEnabled() ? 0L : color;
     }
 
 }
