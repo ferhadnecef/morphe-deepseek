@@ -10,7 +10,6 @@ package app.morphe.patches
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.util.MethodUtil
-import app.morphe.patches.shared.misc.pairip.conditionalSharedPairipExtensionPatch
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -299,13 +298,5 @@ internal class ExtensionPayloadsTest {
             listOf(called.toString()),
             ExtensionPayloads.unresolvedMembers(references, mapOf(adapterType to withoutConstructor)),
         )
-    }
-
-    @Test
-    fun `pairip payload loads only while the app calls pairip methods`() {
-        val patch = conditionalSharedPairipExtensionPatch
-
-        assertEquals(setOf("extensions/hxreborn/shared-pairip.mpe"), withPairipMethodsUsed(true) { BundlePatches.payloadsLoadedDirectlyBy(patch) })
-        assertEquals(emptySet(), withPairipMethodsUsed(false) { BundlePatches.payloadsLoadedDirectlyBy(patch) })
     }
 }

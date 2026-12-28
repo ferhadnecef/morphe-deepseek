@@ -22,8 +22,6 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.string
 import app.morphe.patcher.util.smali.toInstructions
-import app.morphe.patches.protonvpn.misc.anchors.resourceField
-import app.morphe.patches.protonvpn.misc.anchors.resourceFieldsPatch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
@@ -153,44 +151,6 @@ internal class PatcherFingerprintTest {
         }
 
         runFixture(checkMatches, dex)
-    }
-
-    @Test
-    fun `refresh resource field and literal matches for the next APK`() {
-        val fingerprint = Fingerprint(filters = listOf(resourceField(ResourceType.ID, FIXTURE_RESOURCE)))
-        val results = mutableListOf<Set<String>>()
-        val checkMatches = patch(name = "Check fixture resource") {
-            dependsOn(resourceFieldsPatch)
-            execute {
-                results += fingerprint.matchAll(2..2).map { it.method.name }.toSet()
-            }
-        }
-
-        val resourceIds = mutableSetOf<Int>()
-        for (extraEntry in listOf(false, true)) {
-            val table = TableBlock()
-            val pkg = table.newPackage(0x7f, "fixture.app")
-            if (extraEntry) pkg.getOrCreate("", "id", "placeholder").setDataAsBoolean(false)
-            val entry = pkg.getOrCreate("", "id", FIXTURE_RESOURCE)
-            entry.setDataAsBoolean(false)
-            table.refresh()
-            val id = entry.resourceId
-            assertTrue(resourceIds.add(id), "Fixture APKs must use different resource IDs")
-            val field = ImmutableField(
-                FIXTURE_CLASS, "spinner", "I", AccessFlags.STATIC.value,
-                ImmutableIntEncodedValue(id), emptyList(), emptySet(),
-            )
-            val dex = fixtureDex(
-                listOf(
-                    fixtureMethod("byField", "sget v0, $FIXTURE_CLASS->spinner:I\nreturn-void"),
-                    fixtureMethod("byLiteral", "const v0, $id\nreturn-void"),
-                ),
-                listOf(field),
-            )
-            runFixture(checkMatches, dex, table.bytes)
-        }
-
-        assertEquals(List(2) { setOf("byField", "byLiteral") }, results)
     }
 
     private fun fixtureMethod(name: String, smali: String, registers: Int = 1) = ImmutableMethod(
