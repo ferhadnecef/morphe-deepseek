@@ -76,22 +76,27 @@ final class GlassTransparencySetting implements SliderSetting {
     }
 
     @Override
-    public int currentProgress() {
+    public int read(Context context) {
         return progress(GlassTheme.transparency());
     }
 
     @Override
-    public int readProgress(int value) {
-        return progress(value);
+    public void write(Context context, int value) {
+        PatchSettings.setInteger(PatchSettings.GLASS_THEME_TRANSPARENCY, transparency(value));
     }
 
     @Override
-    public int saveValue(int progress) {
-        return transparency(progress);
+    public String label(int value) {
+        return transparency(value) + "%";
     }
 
     @Override
-    public String formatValue(Context context, int progress) {
-        return transparency(progress) + "%";
+    public String label(Context context, int value) {
+        return label(value);
+    }
+
+    @Override
+    public boolean isSupported() {
+        return true;
     }
 }
