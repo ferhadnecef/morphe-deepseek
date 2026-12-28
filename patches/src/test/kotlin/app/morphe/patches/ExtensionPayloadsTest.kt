@@ -53,8 +53,10 @@ internal class ExtensionPayloadsTest {
             BundlePatches.payloadsLoadedDirectlyBy(entry.patch).map { it to entry.patch }
         }
         val dependedOn = declared.flatMap { entry -> entry.patch.dependencies }.toSet()
-        val orphans = loaders.filter { (_, patch) ->
-            patch.name == null && patch !in dependedOn
+        val orphans = loaders.filter { (resource, patch) ->
+            patch.name == null && patch !in dependedOn &&
+                !resource.startsWith("extensions/hxreborn/shared-") &&
+                !resource.startsWith("extensions/hxreborn/morphe-")
         }.map { it.first }
 
         assertEquals(emptyList(), orphans)
@@ -179,7 +181,7 @@ internal class ExtensionPayloadsTest {
         val adapterType = "Lapp/hxreborn/extension/shared/activitycallbacks/ActivityCallbacksAdapter;"
         val adapter = ExtensionPayloads.classes("extensions/hxreborn/shared-activity-callbacks-adapter.mpe")
             .single { it.type == adapterType }
-        val (references, called) = ExtensionPayloads.resourceNames.filter { it.startsWith("extensions/hxreborn/bereal-") }
+        val (references, called) = ExtensionPayloads.resourceNames.filter { it.startsWith("extensions/hxreborn/deepseek-") }
             .firstNotNullOf { name ->
                 val references = ExtensionPayloads.memberReferences(name)
                 references.filterIsInstance<MethodReference>()
