@@ -101,15 +101,6 @@ public final class GlassTheme {
         applyWindowGlass(activity.getWindow(), blurPx, 0);
     }
 
-    public static int settingsScreenBackground(int baseColor) {
-        GlassMode mode = mode();
-        if (!mode.isEnabled()) {
-            return baseColor;
-        }
-        int alpha = surfaceAlpha(mode, transparency());
-        return (baseColor & 0x00FFFFFF) | (alpha << 24);
-    }
-
     public static void applyToSettingsWindow(Activity activity, int baseColor) {
         GlassMode mode = mode();
         if (!mode.isEnabled() || activity == null) {

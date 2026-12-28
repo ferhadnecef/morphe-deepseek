@@ -24,7 +24,6 @@ import android.content.Context;
 import android.content.res.Configuration;
 
 import app.hxreborn.extension.deepseek.PatchSettings;
-import app.hxreborn.extension.deepseek.theme.GlassTheme;
 
 final class MenuPalette {
 
@@ -66,7 +65,19 @@ final class MenuPalette {
         this.dark = dark;
         this.accent = accent;
         int darkBackground = PatchSettings.amoledTheme() ? AMOLED_SCREEN_BACKGROUND : DARK_SCREEN_BACKGROUND;
-        this.screenBackground = GlassTheme.settingsScreenBackground(dark ? darkBackground : LIGHT_SCREEN_BACKGROUND);
+        int bg = dark ? darkBackground : LIGHT_SCREEN_BACKGROUND;
+        int styleId = AppliedPatches.isApplied(AppliedPatches.GLASS_THEME)
+                ? PatchSettings.integer(PatchSettings.GLASS_THEME_STYLE, 0) : 0;
+        if (styleId != 0) {
+            int transparency = Math.max(10, Math.min(95, PatchSettings.integer(PatchSettings.GLASS_THEME_TRANSPARENCY, 55)));
+            int alpha = Math.round(255 * (100 - transparency) / 100f);
+            if (styleId == 2) {
+                alpha = Math.min(255, Math.round(alpha + 255 * 0.12f));
+            }
+            alpha = Math.max(12, Math.min(255, alpha));
+            bg = (bg & 0x00FFFFFF) | (alpha << 24);
+        }
+        this.screenBackground = bg;
         this.cardSurface = dark ? DARK_CARD_SURFACE : LIGHT_CARD_SURFACE;
         this.divider = dark ? DARK_DIVIDER : LIGHT_DIVIDER;
         this.primaryText = dark ? DARK_PRIMARY_TEXT : LIGHT_PRIMARY_TEXT;
