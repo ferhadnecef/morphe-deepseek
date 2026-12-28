@@ -39,32 +39,6 @@ internal class PatchCatalogTest {
     }
 
     @Test
-    fun `every derived changelog scope matches a catalog patch or app name`() {
-        compatibilities.forEach { compatibility ->
-            // given
-            val appName = compatibility.name?.replace(Regex("""\s+\([^()]*\)$"""), "")
-            val names = patchCatalog(compatibility.packageName.orEmpty()).map { it.first } + listOfNotNull(appName)
-
-            // when
-            val scopes = changelogScopes(compatibility)
-
-            // then
-            assertTrue(scopes.isNotEmpty(), "${compatibility.packageName} has no changelog scope")
-            assertTrue(scopes.first() in names, "${compatibility.packageName} scopes $scopes")
-        }
-    }
-
-    @Test
-    fun `family of an app outside every family is null`() {
-        // when
-        val family = changelogFamily(AppCompatibilities.DEEPSEEK.packageName!!)
-
-        // then
-        assertNull(family)
-        assertEquals(listOf("Shared"), familyScopes(family))
-    }
-
-    @Test
     fun `catalog lines of other packages and blank names are skipped`() {
         // given
         val lines = listOf("a.b\tFirst\tOne.", "c.d\tOther\tTwo.", "a.b\t\tBlank.", "a.b\tSecond", "a.b\tFirst\tAgain.")

@@ -82,7 +82,8 @@ final class GlassTransparencySetting implements SliderSetting {
 
     @Override
     public void write(Context context, int value) {
-        PatchSettings.setInteger(PatchSettings.GLASS_THEME_TRANSPARENCY, transparency(value));
+        PatchSettings.setIntegerAsync(PatchSettings.GLASS_THEME_TRANSPARENCY, transparency(value));
+        GlassTheme.invalidateCache();
     }
 
     @Override

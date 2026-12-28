@@ -33,7 +33,7 @@ private val UNESCAPED_QUOTE = Regex("(?<!\\\\)['\"]")
 
 private val NAME_SEPARATORS = Regex("[^a-z0-9]+")
 
-private val ALL_LOCALES = (localesBulgarianRussian + localesDeepSeek).distinct()
+private val ALL_LOCALES = localesDeepSeek
 
 private val TRANSLATED_LOCALES = ALL_LOCALES.filterNot { it.isDefaultLocale() }
 

@@ -44,8 +44,6 @@ internal val localesEnglish = listOf(
     AppLocale("", ""),
 )
 
-internal val localesBulgarianRussian = localesEnglish + AppLocale("ru-rRU", "ru", false)
-
 internal val localesDeepSeek = localesEnglish + AppLocale("ru-rRU", "ru", false)
 
 internal class AppLocale(

@@ -15,8 +15,6 @@ import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.returnEarly
-import app.morphe.patches.shared.compat.AppCompatibilities
-import app.morphe.patches.shared.misc.ijiami.ExtensionDex
 import app.morphe.patches.shared.misc.smali.forwardStub
 import com.android.tools.smali.util.StringUtils.escapeString
 
@@ -83,30 +81,6 @@ internal fun parseCatalog(lines: List<String>, packageName: String): List<Pair<S
 
 internal fun patchCatalog(packageName: String) = parseCatalog(patchCatalogLines, packageName)
 
-private val VARIANT_SUFFIX = Regex("""\s+\([^()]*\)$""")
-
-private val CHANGELOG_SCOPE_ALIASES = mapOf(
-    "BitTorrent" to listOf("Torrent menus"),
-    "RedReader Alpha" to listOf("RedReader"),
-    "VPN Super Unlimited Proxy" to listOf("VPN Super"),
-    "µTorrent" to listOf("Torrent menus"),
-)
-
-private fun appScope(compatibility: Compatibility) =
-    compatibility.name?.replace(VARIANT_SUFFIX, "")?.takeIf { it.isNotBlank() }
-
-internal fun changelogScopes(compatibility: Compatibility): List<String> {
-    val scope = appScope(compatibility) ?: return emptyList()
-    return listOfNotNull(scope, compatibility.name).distinct() + CHANGELOG_SCOPE_ALIASES[scope].orEmpty()
-}
-
-private val CHANGELOG_FAMILIES: Map<String, List<Compatibility>> = emptyMap()
-
-internal fun changelogFamily(packageName: String): String? =
-    CHANGELOG_FAMILIES.entries.firstOrNull { (_, members) -> members.any { it.packageName == packageName } }?.key
-
-internal fun familyScopes(family: String?) = listOfNotNull(SHARED_SCOPE, family)
-
 internal fun fillAboutInfo(
     compatibility: Compatibility,
     updateCheckEnabled: Boolean = true,
@@ -124,8 +98,8 @@ internal fun fillAboutInfo(
     fill("supportState", supportStateOf(packageMetadata.versionName, compatibility.targets))
     fill("targetVersion", newestSupportedVersion(compatibility.targets))
     fill("catalog", encodeCatalog(entries))
-    fill("changelogScopes", encodeScopes(changelogScopes(compatibility)))
-    fill("familyScopes", encodeScopes(familyScopes(changelogFamily(packageName))))
+    fill("changelogScopes", "")
+    fill("familyScopes", "")
     fill("familyPatchNames", encodeScopes(familyPatchNames(entries.map { it.first })))
     methods.single { it.name == "updateCheckEnabled" }.returnEarly(updateCheckEnabled)
 }
@@ -146,10 +120,4 @@ internal fun addAboutRow(
     val compatibility = patchedCompatibility(compatibilities)
     mutableClassDefBy(MENU_ABOUT_ROWS_CLASS).forwardAboutRows()
     fillAboutInfo(compatibility, updateCheckEnabled)
-}
-
-internal fun addAboutRow(dex: ExtensionDex, vararg compatibilities: Compatibility) {
-    val compatibility = patchedCompatibility(compatibilities)
-    dex.classDef(MENU_ABOUT_ROWS_CLASS).forwardAboutRows()
-    fillAboutInfo(compatibility, methods = dex.classDef(ABOUT_INFO_CLASS).methods.toList())
 }

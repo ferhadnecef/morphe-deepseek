@@ -207,6 +207,13 @@ public final class PatchSettings {
         return (saved != null) && saved.edit().putInt(key, value).commit();
     }
 
+    public static void setIntegerAsync(String key, int value) {
+        SharedPreferences saved = preferences;
+        if (saved != null) {
+            saved.edit().putInt(key, value).apply();
+        }
+    }
+
     public static String text(String key) {
         SharedPreferences saved = preferences;
         return (saved != null) ? saved.getString(key, "") : "";

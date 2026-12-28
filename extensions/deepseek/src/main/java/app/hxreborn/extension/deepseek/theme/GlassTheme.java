@@ -8,6 +8,7 @@ package app.hxreborn.extension.deepseek.theme;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.PixelFormat;
 import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
@@ -36,16 +37,40 @@ public final class GlassTheme {
 
     private static final int OPAQUE_ALPHA = 255;
 
+    private static volatile GlassMode cachedMode;
+
+    private static volatile int cachedTransparency = -1;
+
     private GlassTheme() {
     }
 
+    public static void invalidateCache() {
+        cachedMode = null;
+        cachedTransparency = -1;
+    }
+
+    public static GlassMode mode() {
+        GlassMode mode = cachedMode;
+        if (mode == null) {
+            mode = GlassMode.current();
+            cachedMode = mode;
+        }
+        return mode;
+    }
+
     public static int transparency() {
+        int cached = cachedTransparency;
+        if (cached >= TRANSPARENCY_MIN) {
+            return cached;
+        }
         int value = PatchSettings.integer(PatchSettings.GLASS_THEME_TRANSPARENCY, TRANSPARENCY_DEFAULT);
-        return Math.max(TRANSPARENCY_MIN, Math.min(TRANSPARENCY_MAX, value));
+        int clamped = Math.max(TRANSPARENCY_MIN, Math.min(TRANSPARENCY_MAX, value));
+        cachedTransparency = clamped;
+        return clamped;
     }
 
     public static long pageBackground(long color) {
-        GlassMode mode = GlassMode.current();
+        GlassMode mode = mode();
         if (!mode.isEnabled() || !isSrgb(color)) {
             return color;
         }
@@ -54,16 +79,16 @@ public final class GlassTheme {
     }
 
     public static long transparentBackground(long color) {
-        GlassMode mode = GlassMode.current();
+        GlassMode mode = mode();
         return (mode.isEnabled() && isSrgb(color)) ? withAlpha(color, 0) : color;
     }
 
     public static float drawerDimAlpha(float alpha) {
-        return GlassMode.current().isEnabled() ? Math.min(alpha, 0.25f) : alpha;
+        return mode().isEnabled() ? Math.min(alpha, 0.25f) : alpha;
     }
 
     public static void install(Activity activity) {
-        GlassMode mode = GlassMode.current();
+        GlassMode mode = mode();
         if (!mode.isEnabled() || activity == null) {
             return;
         }
@@ -77,7 +102,7 @@ public final class GlassTheme {
     }
 
     public static void applyToSettingsWindow(Activity activity, int baseColor) {
-        GlassMode mode = GlassMode.current();
+        GlassMode mode = mode();
         if (!mode.isEnabled() || activity == null) {
             return;
         }
@@ -91,6 +116,7 @@ public final class GlassTheme {
         if (window == null) {
             return;
         }
+        window.setFormat(PixelFormat.TRANSLUCENT);
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
         window.setBackgroundDrawable(new ColorDrawable(overlayColor == 0 ? Color.TRANSPARENT : overlayColor));
         if (Build.VERSION.SDK_INT >= 31) {

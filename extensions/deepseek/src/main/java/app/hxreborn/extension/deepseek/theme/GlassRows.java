@@ -62,6 +62,7 @@ public final class GlassRows {
             .setTitle(title)
             .setSingleChoiceItems(labels, selected, (shown, which) -> {
                 PatchSettings.setInteger(PatchSettings.GLASS_THEME_STYLE, modes[which].id());
+                GlassTheme.invalidateCache();
                 setting.changed();
                 shown.dismiss();
                 refresh.run();
