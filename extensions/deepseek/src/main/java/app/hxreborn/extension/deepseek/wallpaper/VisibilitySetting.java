@@ -98,6 +98,7 @@ final class VisibilitySetting implements SliderSetting {
     @Override
     public void write(Context context, int value) {
         PatchSettings.setIntegerAsync(PatchSettings.CHAT_WALLPAPER_VISIBILITY, visibility(value));
+        ChatWallpaper.invalidateVisibilityCache();
     }
 
     @Override

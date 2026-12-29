@@ -56,7 +56,13 @@ public final class ChatWallpaper {
 
     private static volatile int baseColor;
 
+    private static volatile int cachedVisibility = -1;
+
     private ChatWallpaper() {
+    }
+
+    static void invalidateVisibilityCache() {
+        cachedVisibility = -1;
     }
 
     public static long pageBackground(long color) {
@@ -77,6 +83,7 @@ public final class ChatWallpaper {
 
     public static void install(Activity activity) {
         active = false;
+        invalidateVisibilityCache();
         if (!PatchSettings.chatWallpaper() || PatchSettings.text(PatchSettings.CHAT_WALLPAPER_PICTURE).isEmpty()) {
             return;
         }
@@ -118,8 +125,14 @@ public final class ChatWallpaper {
     }
 
     static int visibility() {
+        int cached = cachedVisibility;
+        if (cached >= 0) {
+            return cached;
+        }
         int saved = PatchSettings.integer(PatchSettings.CHAT_WALLPAPER_VISIBILITY, VISIBILITY_DEFAULT);
-        return Math.max(VISIBILITY_MIN, Math.min(VISIBILITY_MAX, saved));
+        int clamped = Math.max(VISIBILITY_MIN, Math.min(VISIBILITY_MAX, saved));
+        cachedVisibility = clamped;
+        return clamped;
     }
 
     static int alphaForVisibility(int visibility) {
