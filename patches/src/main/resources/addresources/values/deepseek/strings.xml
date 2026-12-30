@@ -84,6 +84,14 @@
   <string name="hx_patch_description_copy_reply_as_markdown">Adds Copy as Markdown to the reply menu</string>
   <string name="hx_patch_name_copy_reply_as_plain_text">Copy reply as plain text</string>
   <string name="hx_patch_description_copy_reply_as_plain_text">Adds Copy without formatting to the reply menu</string>
+  <string name="hx_deepseek_save_chat_html">Save chat as HTML</string>
+  <string name="hx_patch_name_save_html">Save chat as HTML file</string>
+  <string name="hx_patch_description_save_html">Exports the chat as a styled HTML document</string>
+  <string name="hx_deepseek_prompt_templates">Prompt templates</string>
+  <string name="hx_deepseek_edit_templates">Edit</string>
+  <string name="hx_deepseek_template_copied">Template copied</string>
+  <string name="hx_patch_name_prompt_templates">Prompt templates</string>
+  <string name="hx_patch_description_prompt_templates">Adds reusable prompt templates to the menu</string>
   <string name="hx_deepseek_statistics_reading">Counting chats</string>
   <string name="hx_deepseek_statistics_empty">Nothing stored on this device yet</string>
   <string name="hx_deepseek_statistics_chats">Chats: %1$s</string>

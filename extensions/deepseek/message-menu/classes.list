@@ -2,6 +2,9 @@ app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatExport
 app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatExportAction
 app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatExportDialog
 app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatExportRow
+app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatHtml
+app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatHtmlExportAction
+app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatHtmlExportRow
 app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatMarkdown
 app/hxreborn/extension/deepseek/chat/exportmarkdown/ChatSnapshot
 app/hxreborn/extension/deepseek/chat/exportmarkdown/ExportedMessage
@@ -25,3 +28,6 @@ app/hxreborn/extension/deepseek/chat/menu/HostMessage
 app/hxreborn/extension/deepseek/chat/menu/ReasoningCopyRow
 app/hxreborn/extension/deepseek/chat/menu/ReasoningText
 app/hxreborn/extension/deepseek/chat/menu/ClipboardCopy
+app/hxreborn/extension/deepseek/chat/menu/PromptTemplates
+app/hxreborn/extension/deepseek/chat/menu/PromptTemplatesDialog
+app/hxreborn/extension/deepseek/chat/menu/PromptTemplatesRow

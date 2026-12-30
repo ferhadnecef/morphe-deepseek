@@ -90,6 +90,12 @@ public final class PatchSettings {
 
     public static final String COPY_REPLY_AS_PLAIN_TEXT = "copy_reply_as_plain_text";
 
+    public static final String SAVE_CHAT_AS_HTML = "save_chat_as_html";
+
+    public static final String PROMPT_TEMPLATES = "prompt_templates";
+
+    public static final String PROMPT_TEMPLATE_PREFIX = "prompt_template_";
+
     public static final String USER_BUBBLE_COLOR_LIGHT = "user_bubble_color_light";
 
     public static final String USER_BUBBLE_COLOR_DARK = "user_bubble_color_dark";
@@ -322,6 +328,14 @@ public final class PatchSettings {
 
     public static boolean copyReplyAsPlainText() {
         return AppliedPatches.isApplied(AppliedPatches.COPY_REPLY_AS_PLAIN_TEXT) && isEnabled(COPY_REPLY_AS_PLAIN_TEXT);
+    }
+
+    public static boolean saveChatAsHtml() {
+        return AppliedPatches.isApplied(AppliedPatches.SAVE_CHAT_AS_HTML) && isEnabled(SAVE_CHAT_AS_HTML);
+    }
+
+    public static boolean promptTemplates() {
+        return AppliedPatches.isApplied(AppliedPatches.QUICK_PROMPT_TEMPLATES) && isEnabled(PROMPT_TEMPLATES);
     }
 
     public static boolean swipeToSettings() {

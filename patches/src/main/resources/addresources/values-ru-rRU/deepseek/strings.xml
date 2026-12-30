@@ -83,6 +83,14 @@
   <string name="hx_patch_description_copy_reply_as_markdown">Добавляет пункт «Копировать как Markdown» в меню ответа</string>
   <string name="hx_patch_name_copy_reply_as_plain_text">Копирование ответа без разметки</string>
   <string name="hx_patch_description_copy_reply_as_plain_text">Добавляет пункт «Копировать без разметки» в меню ответа</string>
+  <string name="hx_deepseek_save_chat_html">Сохранить чат в HTML</string>
+  <string name="hx_patch_name_save_html">Сохранить чат как HTML-файл</string>
+  <string name="hx_patch_description_save_html">Экспортирует переписку в оформленный HTML-документ</string>
+  <string name="hx_deepseek_prompt_templates">Шаблоны промптов</string>
+  <string name="hx_deepseek_edit_templates">Изменить</string>
+  <string name="hx_deepseek_template_copied">Шаблон скопирован</string>
+  <string name="hx_patch_name_prompt_templates">Шаблоны промптов</string>
+  <string name="hx_patch_description_prompt_templates">Добавляет быстрые шаблоны промптов в меню сообщения</string>
   <string name="hx_deepseek_statistics_reading">Подсчёт чатов</string>
   <string name="hx_deepseek_statistics_empty">На этом устройстве пока ничего не сохранено</string>
   <string name="hx_deepseek_statistics_chats">Чатов: %1$s</string>

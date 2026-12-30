@@ -194,7 +194,8 @@ public final class PatchesSettingsActivity extends PatchesSettingsActivityBase {
         LinearLayout replies = cards.card(SettingSection.REPLIES);
         addSwitches(cards, SwitchSetting.COPY_REPLY_AS_MARKDOWN, SwitchSetting.COPY_REPLY_AS_PLAIN_TEXT,
                 SwitchSetting.COPY_REPLY_REASONING, SwitchSetting.MESSAGE_DETAILS, SwitchSetting.SAVE_CHAT_AS_MARKDOWN,
-                SwitchSetting.THINKING_CODE_COPY, SwitchSetting.AUTO_CONTINUE);
+                SwitchSetting.SAVE_CHAT_AS_HTML, SwitchSetting.PROMPT_TEMPLATES, SwitchSetting.THINKING_CODE_COPY,
+                SwitchSetting.AUTO_CONTINUE);
         if (AppliedPatches.isApplied(AppliedPatches.BACKGROUND_REPLIES)) {
             addBackgroundRepliesRow(replies, this);
         }

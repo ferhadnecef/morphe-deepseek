@@ -31,6 +31,7 @@ import android.content.Context;
 
 import app.hxreborn.extension.deepseek.PatchSettings;
 import app.hxreborn.extension.deepseek.chat.exportmarkdown.ChatExportRow;
+import app.hxreborn.extension.deepseek.chat.exportmarkdown.ChatHtmlExportRow;
 
 @SuppressWarnings("unused")
 public final class MessageMenu {
@@ -41,11 +42,16 @@ public final class MessageMenu {
 
     private static final MenuRow CHAT_EXPORT = new ChatExportRow();
 
+    private static final MenuRow CHAT_HTML_EXPORT = new ChatHtmlExportRow();
+
+    private static final MenuRow PROMPT_TEMPLATES = new PromptTemplatesRow();
+
     private static final List<MenuRow> ASSISTANT_ROWS = Collections.unmodifiableList(
-            Arrays.<MenuRow>asList(new MarkdownCopyRow(), new PlainTextCopyRow(), new ReasoningCopyRow(), CHAT_EXPORT, DETAILS));
+            Arrays.<MenuRow>asList(new MarkdownCopyRow(), new PlainTextCopyRow(), new ReasoningCopyRow(),
+                    CHAT_EXPORT, CHAT_HTML_EXPORT, PROMPT_TEMPLATES, DETAILS));
 
     private static final List<MenuRow> USER_ROWS = Collections
-        .unmodifiableList(Arrays.<MenuRow>asList(CHAT_EXPORT, DETAILS));
+        .unmodifiableList(Arrays.<MenuRow>asList(CHAT_EXPORT, CHAT_HTML_EXPORT, PROMPT_TEMPLATES, DETAILS));
 
     private static final Map<IdentityKey, Map<MenuRow, Object>> ITEMS = new HashMap<>();
 
