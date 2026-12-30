@@ -231,7 +231,9 @@
   <string name="hx_patch_name_custom_instructions">Свои инструкции</string>
   <string name="hx_patch_description_custom_instructions">Добавляет ваш текст в начало новых чатов</string>
   <string name="hx_patch_name_lift_edit_and_regenerate_limits">Снять лимит правок и перегенераций</string>
-  <string name="hx_patch_description_lift_edit_and_regenerate_limits">Убирает ограничение на число правок и повторных ответов</string>
+  <string name="hx_patch_description_lift_edit_and_regenerate_limits">Разрешает редактировать и перегенерировать ответы после шести версий</string>
+  <string name="hx_deepseek_question_resent">Достигнут лимит перегенераций. Отправка вопроса заново как новой версии</string>
+  <string name="hx_deepseek_question_resent_without_option">Достигнут лимит перегенераций. Отправка вопроса заново как новой версии без выбранной опции</string>
   <string name="hx_patch_name_show_expert_and_vision_models">Показать модели Expert и Vision</string>
   <string name="hx_patch_description_show_expert_and_vision_models">Добавляет Expert и Vision в список выбора модели</string>
   <string name="hx_patch_name_lift_attachment_limits">Снять лимит вложений</string>

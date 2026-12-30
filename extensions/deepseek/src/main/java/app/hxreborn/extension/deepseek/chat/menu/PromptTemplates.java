@@ -5,17 +5,26 @@
  */
 package app.hxreborn.extension.deepseek.chat.menu;
 
+import java.util.Locale;
+
 import app.hxreborn.extension.deepseek.PatchSettings;
 
 final class PromptTemplates {
 
     static final int COUNT = 4;
 
-    private static final String[] DEFAULTS = new String[] {
+    private static final String[] DEFAULTS_EN = new String[] {
         "Explain this step by step in simple terms:",
         "Check for factual or logical errors and list them:",
         "Summarize the key points concisely:",
         "Translate into clear academic style:"
+    };
+
+    private static final String[] DEFAULTS_RU = new String[] {
+        "Объясни это по шагам простыми словами:",
+        "Проверь на фактические и логические ошибки и перечисли их:",
+        "Кратко сформулируй главные тезисы:",
+        "Переведи в ясном академическом стиле:"
     };
 
     private PromptTemplates() {
@@ -26,7 +35,11 @@ final class PromptTemplates {
             return "";
         }
         String saved = PatchSettings.text(PatchSettings.PROMPT_TEMPLATE_PREFIX + index);
-        return saved.isEmpty() ? DEFAULTS[index] : saved;
+        if (!saved.isEmpty()) {
+            return saved;
+        }
+        boolean ru = "ru".equalsIgnoreCase(Locale.getDefault().getLanguage());
+        return ru ? DEFAULTS_RU[index] : DEFAULTS_EN[index];
     }
 
     static boolean save(int index, String text) {
