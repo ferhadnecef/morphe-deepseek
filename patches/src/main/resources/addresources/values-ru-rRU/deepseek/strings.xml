@@ -21,7 +21,7 @@
   <string name="hx_patch_description_custom_home_greeting">Показывает ваш текст вместо стандартного приветствия</string>
   <string name="hx_deepseek_section_appearance">Внешний вид</string>
   <string name="hx_patch_name_amoled_dark_theme">AMOLED-тема</string>
-  <string name="hx_patch_description_amoled_dark_theme">Делает фон чатов в тёмной теме чисто чёрным</string>
+  <string name="hx_patch_description_amoled_dark_theme">Делает фон чатов и настроек в тёмной теме чисто чёрным</string>
   <string name="hx_patch_name_glass_theme">Стеклянная тема</string>
   <string name="hx_patch_description_glass_theme">Жидкое или матовое стекло с настройкой прозрачности</string>
   <string name="hx_deepseek_glass_off">Выключено</string>

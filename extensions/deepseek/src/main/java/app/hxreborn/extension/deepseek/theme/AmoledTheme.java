@@ -27,6 +27,12 @@ public final class AmoledTheme {
 
     private static final long COMPOSE_BLACK = 0xFF00000000000000L;
 
+    private static final long SETTINGS_PAGE = 0xFF1E1E1E00000000L;
+
+    private static final long SETTINGS_CARD = 0xFF29292900000000L;
+
+    private static final long BLACK_PAGE_CARD = 0xFF1E1E1E00000000L;
+
     private static volatile Boolean cachedEnabled;
 
     private AmoledTheme() {
@@ -45,8 +51,15 @@ public final class AmoledTheme {
         return isEnabled() ? COMPOSE_BLACK : color;
     }
 
+    public static long settingsPage(long color) {
+        return (color == SETTINGS_PAGE && isEnabled()) ? COMPOSE_BLACK : color;
+    }
+
+    public static long settingsCard(long color) {
+        return (color == SETTINGS_CARD && isEnabled()) ? BLACK_PAGE_CARD : color;
+    }
+
     public static long shadow(long color) {
         return isEnabled() ? 0L : color;
     }
-
 }

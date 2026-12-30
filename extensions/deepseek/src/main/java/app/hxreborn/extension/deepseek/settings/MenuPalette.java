@@ -37,6 +37,8 @@ final class MenuPalette {
 
     private static final int DARK_CARD_SURFACE = 0xFF292929;
 
+    private static final int AMOLED_CARD_SURFACE = 0xFF1E1E1E;
+
     private static final int LIGHT_DIVIDER = 0xFFEDEDED;
 
     private static final int DARK_DIVIDER = 0xFF3C3C3D;
@@ -61,11 +63,10 @@ final class MenuPalette {
 
     final int accent;
 
-    private MenuPalette(boolean dark, int accent) {
+    private MenuPalette(boolean dark, int screenBackground, int cardSurface, int accent) {
         this.dark = dark;
         this.accent = accent;
-        int darkBackground = PatchSettings.amoledTheme() ? AMOLED_SCREEN_BACKGROUND : DARK_SCREEN_BACKGROUND;
-        int bg = dark ? darkBackground : LIGHT_SCREEN_BACKGROUND;
+        int bg = screenBackground;
         int styleId = AppliedPatches.isApplied(AppliedPatches.GLASS_THEME)
                 ? PatchSettings.integer(PatchSettings.GLASS_THEME_STYLE, 0) : 0;
         if (styleId != 0) {
@@ -78,7 +79,7 @@ final class MenuPalette {
             bg = (bg & 0x00FFFFFF) | (alpha << 24);
         }
         this.screenBackground = bg;
-        this.cardSurface = dark ? DARK_CARD_SURFACE : LIGHT_CARD_SURFACE;
+        this.cardSurface = cardSurface;
         this.divider = dark ? DARK_DIVIDER : LIGHT_DIVIDER;
         this.primaryText = dark ? DARK_PRIMARY_TEXT : LIGHT_PRIMARY_TEXT;
         this.secondaryText = SECONDARY_TEXT;
@@ -86,7 +87,19 @@ final class MenuPalette {
 
     static MenuPalette read(Context context) {
         boolean dark = HostTheme.isDark(context);
-        return new MenuPalette(dark, themedContext(context, dark).getColor(accentColorId()));
+        return new MenuPalette(dark, dark ? DARK_SCREEN_BACKGROUND : LIGHT_SCREEN_BACKGROUND,
+                dark ? DARK_CARD_SURFACE : LIGHT_CARD_SURFACE, accent(context, dark));
+    }
+
+    static MenuPalette readForSettingsPages(Context context) {
+        if (HostTheme.isDark(context) && PatchSettings.amoledTheme()) {
+            return new MenuPalette(true, AMOLED_SCREEN_BACKGROUND, AMOLED_CARD_SURFACE, accent(context, true));
+        }
+        return read(context);
+    }
+
+    private static int accent(Context context, boolean dark) {
+        return themedContext(context, dark).getColor(accentColorId());
     }
 
     private static int accentColorId() {
