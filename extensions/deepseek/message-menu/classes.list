@@ -9,6 +9,7 @@ app/hxreborn/extension/deepseek/chat/exportmarkdown/HostChat
 app/hxreborn/extension/deepseek/chat/exportmarkdown/MessageSource
 app/hxreborn/extension/deepseek/chat/exportmarkdown/MessageState
 app/hxreborn/extension/deepseek/chat/menu/MarkdownCopyRow
+app/hxreborn/extension/deepseek/chat/menu/PlainTextCopyRow
 app/hxreborn/extension/deepseek/chat/menu/MarkdownText
 app/hxreborn/extension/deepseek/chat/menu/MenuAction
 app/hxreborn/extension/deepseek/chat/menu/MenuClick
