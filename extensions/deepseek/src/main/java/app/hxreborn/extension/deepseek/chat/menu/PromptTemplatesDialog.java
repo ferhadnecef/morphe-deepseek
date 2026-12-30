@@ -13,9 +13,9 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 
 import app.hxreborn.extension.deepseek.host.ForegroundActivity;
+import app.hxreborn.extension.deepseek.settings.SettingsStyle;
 import app.hxreborn.extension.shared.patchesmenu.MaterialDialogStyle;
 import app.hxreborn.extension.shared.patchesmenu.MenuStrings;
-import app.hxreborn.extension.shared.patchesmenu.SettingsStyle;
 
 final class PromptTemplatesDialog {
 
@@ -27,7 +27,7 @@ final class PromptTemplatesDialog {
         if (activity == null) {
             return;
         }
-        SettingsStyle style = SettingsStyle.of(activity);
+        SettingsStyle style = new SettingsStyle(activity);
         String[] items = new String[PromptTemplates.COUNT];
         for (int i = 0; i < PromptTemplates.COUNT; i++) {
             items[i] = (i + 1) + ". " + PromptTemplates.get(i);

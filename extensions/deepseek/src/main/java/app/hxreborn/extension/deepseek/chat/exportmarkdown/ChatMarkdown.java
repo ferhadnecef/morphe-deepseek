@@ -103,7 +103,7 @@ final class ChatMarkdown {
         return markdown.getBytes(StandardCharsets.UTF_8).length <= CLIPBOARD_MAX_BYTES;
     }
 
-    private static String body(ExportedMessage message) {
+    static String body(ExportedMessage message) {
         if (message.state == MessageState.FILTERED) {
             return FILTERED_PLACEHOLDER;
         }
