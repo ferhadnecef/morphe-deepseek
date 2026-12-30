@@ -16,24 +16,17 @@ import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
-<<<<<<< HEAD
-=======
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.patches.deepseek.misc.settings.MainActivityCreateFingerprint
->>>>>>> 716a27475 (feat(DeepSeek - AMOLED dark theme): turn Settings pages black)
 import app.morphe.patches.deepseek.misc.settings.patchesSettingsPatch
 import app.morphe.patches.deepseek.misc.wallpaper.AppEntryBackgroundFingerprint
 import app.morphe.patches.deepseek.misc.wallpaper.ContentShadowFingerprint
+import app.morphe.patches.deepseek.shared.fieldAssignedFrom
 import app.morphe.patches.deepseek.shared.markPatchApplied
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.shared.misc.extension.deepseekThemeExtensionPatch
 import app.morphe.patches.shared.misc.proton.indexOfLastWriteOrNull
 import app.morphe.patches.shared.misc.smali.descriptor
-<<<<<<< HEAD
-=======
-import app.morphe.patches.shared.misc.smali.forwardStub
 import app.morphe.patches.shared.misc.smali.parameterRegisterNumber
->>>>>>> 716a27475 (feat(DeepSeek - AMOLED dark theme): turn Settings pages black)
 import app.morphe.util.adoptChild
 import app.morphe.util.findElementByAttributeValueOrThrow
 import app.morphe.util.getNode
@@ -51,17 +44,9 @@ import kotlin.math.abs
 
 private const val AMOLED_THEME_CLASS = "Lapp/hxreborn/extension/deepseek/theme/AmoledTheme;"
 
-<<<<<<< HEAD
-=======
-private const val BACKGROUND_HOOK = "$AMOLED_THEME_CLASS->background(J)J"
-
 private const val SETTINGS_PAGE_HOOK = "$AMOLED_THEME_CLASS->settingsPage(J)J"
 
 private const val SETTINGS_CARD_HOOK = "$AMOLED_THEME_CLASS->settingsCard(J)J"
-
-private const val PATCHES_SETTINGS_ACTIVITY_CLASS = "Lapp/hxreborn/extension/deepseek/settings/PatchesSettingsActivity;"
-
->>>>>>> 716a27475 (feat(DeepSeek - AMOLED dark theme): turn Settings pages black)
 private const val COLORS = "res/values/colors.xml"
 
 private const val NIGHT_COLORS = "res/values-night/colors.xml"
@@ -136,13 +121,9 @@ private fun Method.argbWrittenTo(register: Int, before: Int): Long? {
 
 private fun Instruction.reload(register: Int) = when (opcode) {
     Opcode.SGET_WIDE -> "sget-wide v$register, ${descriptor(getReference<FieldReference>()!!)}"
-<<<<<<< HEAD
     Opcode.CONST_WIDE, Opcode.CONST_WIDE_16, Opcode.CONST_WIDE_32, Opcode.CONST_WIDE_HIGH16 ->
         "const-wide v$register, ${(this as WideLiteralInstruction).wideLiteral.toSmaliLiteral()}"
     else -> null
-=======
-    Opcode.CONST_WIDE -> "const-wide v$register, ${(this as WideLiteralInstruction).wideLiteral.toSmaliLiteral()}"
-    else -> throw PatchException("Dark palette background is loaded by $opcode, not a static field or a constant")
 }
 
 private fun Method.paletteArgument(constructorIndex: Int, argument: Int, expectedArgb: Long): Int {
@@ -156,19 +137,6 @@ private fun Method.paletteArgument(constructorIndex: Int, argument: Int, expecte
         )
     }
     return register
-}
-
-private fun paletteField(constructor: MethodReference, argument: Int): FieldReference {
-    val method = classDefBy(constructor.definingClass).methods.single {
-        it.name == "<init>" && it.parameterTypes.size == PALETTE_CONSTRUCTOR_PARAMETER_COUNT
-    }
-    val implementation = method.implementation!!
-    val firstArgument = implementation.registerCount - PALETTE_CONSTRUCTOR_PARAMETER_COUNT * WIDE_REGISTER_COUNT
-    val register = firstArgument + argument * WIDE_REGISTER_COUNT
-    return implementation.instructions.firstOrNull {
-        it.opcode == Opcode.IPUT_WIDE && (it as TwoRegisterInstruction).registerA == register
-    }?.getReference<FieldReference>()
-        ?: throw PatchException("${constructor.definingClass} does not store palette color $argument")
 }
 
 private fun MutableMethod.hookColor(index: Int, register: Int, hook: String) = addInstructions(
@@ -197,20 +165,6 @@ private fun MutableMethod.hookColorReads(field: FieldReference, hook: String) {
     reads.asReversed().forEach { (index, instruction) ->
         hookColor(index + 1, (instruction as TwoRegisterInstruction).registerA, hook)
     }
-}
-
-private fun addStockSplashStyle(): Long {
-    val style = addStyle(STOCK_SPLASH_STYLE, "@style/$SPLASH_STYLE")
-    document(STYLES).use { document ->
-        document.getElementsByTagName("style")
-            .findElementByAttributeValueOrThrow("name", STOCK_SPLASH_STYLE)
-            .adoptChild("item") {
-                setAttribute("name", SPLASH_ITEM)
-                textContent = STOCK_SPLASH_COLOR
-            }
-    }
-    return style
->>>>>>> 716a27475 (feat(DeepSeek - AMOLED dark theme): turn Settings pages black)
 }
 
 private val splashBackgroundPatch = patch {
@@ -272,14 +226,9 @@ private fun findGroupedArgumentIndex(paletteClass: String, groupedField: FieldRe
 @Suppress("unused")
 val amoledThemePatch: Patch = patch(
     name = "AMOLED dark theme",
-<<<<<<< HEAD
-    description = "Replaces the dark theme page background with pure black across chat, drawer, welcome and Settings pages. " +
-        "The dark launch screen is black whatever the menu switch says.",
-    default = false,
-=======
     description = "Replaces the dark theme page background with pure black on the chat, drawer, welcome and Settings " +
         "pages, with dark grey cards in Settings. The dark launch screen is black too.",
->>>>>>> 716a27475 (feat(DeepSeek - AMOLED dark theme): turn Settings pages black)
+    default = false,
 ) {
     compatibleWith(*AppCompatibilities.DEEPSEEK_APPS)
     dependsOn(deepseekThemeExtensionPatch, patchesSettingsPatch, splashBackgroundPatch)
@@ -300,13 +249,16 @@ val amoledThemePatch: Patch = patch(
         builder.paletteArgument(constructorIndex, CARD_ARGUMENT, CARD_ARGB)
         builder.paletteArgument(constructorIndex, SETTINGS_PAGE_ARGUMENT, SETTINGS_PAGE_ARGB)
         val paletteConstructor = constructorCall.getReference<MethodReference>()!!
-        val pageField = paletteField(paletteConstructor, SETTINGS_PAGE_ARGUMENT)
-        val cardField = paletteField(paletteConstructor, CARD_ARGUMENT)
+        val paletteInit = classDefBy(paletteConstructor.definingClass).methods.single {
+            it.name == "<init>" && it.parameterTypes.size == PALETTE_CONSTRUCTOR_PARAMETER_COUNT
+        }
+        val pageField = paletteInit.fieldAssignedFrom(SETTINGS_PAGE_ARGUMENT)
+        val cardField = paletteInit.fieldAssignedFrom(CARD_ARGUMENT)
         val loadIndex = builder.indexOfLastWriteOrNull(register, constructorIndex)
             ?: throw PatchException("Nothing loads the dark palette background before the palette constructor")
         val load = builder.getInstruction(loadIndex)
 
-<<<<<<< HEAD
+        val arguments = constructorCall as RegisterRangeInstruction
         val groupedField = AppEntryBackgroundFingerprint.match().instructionMatches[1]
             .instruction.getReference<FieldReference>()
         val paletteType = builder.returnType
@@ -384,10 +336,6 @@ val amoledThemePatch: Patch = patch(
                     """,
                 )
             }
-=======
-        builder.addInstructions(constructorIndex + 1, load.reload(register))
-        builder.hookColor(constructorIndex, register, BACKGROUND_HOOK)
-
         ScaffoldFingerprint.method.hookContainerColor()
         listOf(
             AccountPageFingerprint,
@@ -403,6 +351,5 @@ val amoledThemePatch: Patch = patch(
             SwipeableCardFingerprint,
             CardSurfaceFingerprint,
         ).forEach { it.method.hookColorReads(cardField, SETTINGS_CARD_HOOK) }
->>>>>>> 716a27475 (feat(DeepSeek - AMOLED dark theme): turn Settings pages black)
     }
 }
