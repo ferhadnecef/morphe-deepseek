@@ -20,13 +20,7 @@
  */
 package app.hxreborn.extension.deepseek.quota;
 
-import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
-import android.widget.Toast;
-
 import app.hxreborn.extension.deepseek.PatchSettings;
-import app.hxreborn.extension.shared.patchesmenu.MenuStrings;
 
 @SuppressWarnings("unused")
 public final class MessageLimits {
@@ -56,12 +50,8 @@ public final class MessageLimits {
         return pastQuota(versions, editQuota);
     }
 
-    public static boolean resendQuestion(int versions, boolean optionChosen) {
-        if (!pastQuota(versions, regenerateQuota)) {
-            return false;
-        }
-        new Handler(Looper.getMainLooper()).post(() -> showResent(optionChosen));
-        return true;
+    public static boolean resendQuestion(int versions) {
+        return pastQuota(versions, regenerateQuota);
     }
 
     private static boolean pastQuota(int versions, int quota) {
@@ -75,15 +65,4 @@ public final class MessageLimits {
     private static Integer lifted(Integer quota) {
         return PatchSettings.liftEditAndRegenerateLimits() ? NO_QUOTA : quota;
     }
-
-    private static void showResent(boolean optionChosen) {
-        Context context = PatchSettings.applicationContext();
-        String text = optionChosen ? MenuStrings.text(context, "hx_deepseek_question_resent_without_option",
-                "Regeneration limit reached. Sending your question again as a new version, "
-                                + "without the option you chose")
-                : MenuStrings.text(context, "hx_deepseek_question_resent",
-                        "Regeneration limit reached. Sending your question again as a new version");
-        Toast.makeText(context, text, Toast.LENGTH_LONG).show();
-    }
-
 }
