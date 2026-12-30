@@ -26,6 +26,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import android.content.Context;
 
@@ -56,6 +57,8 @@ public final class MessageMenu {
     private static final Map<IdentityKey, Map<MenuRow, Object>> ITEMS = new HashMap<>();
 
     private static final ReferenceQueue<Object> STALE_KEYS = new ReferenceQueue<>();
+
+    private static final Map<String, Integer> LABEL_CACHE = new ConcurrentHashMap<>();
 
     private MessageMenu() {
     }
@@ -88,11 +91,19 @@ public final class MessageMenu {
     }
 
     public static int labelResource(String name) {
+        Integer cached = LABEL_CACHE.get(name);
+        if (cached != null) {
+            return cached;
+        }
         Context context = PatchSettings.applicationContext();
         if (context == null) {
             return 0;
         }
-        return context.getResources().getIdentifier(name, STRING_TYPE, context.getPackageName());
+        int id = context.getResources().getIdentifier(name, STRING_TYPE, context.getPackageName());
+        if (id != 0) {
+            LABEL_CACHE.put(name, id);
+        }
+        return id;
     }
 
     static Object copyIcon() {

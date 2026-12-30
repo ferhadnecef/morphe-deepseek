@@ -17,6 +17,8 @@ final class ChatHtml {
 
     private static final Pattern BOLD = Pattern.compile("\\*\\*([^*\\n]+)\\*\\*");
 
+    private static final Pattern PRE_BLOCK = Pattern.compile("<pre><code>[\\s\\S]*?</code></pre>");
+
     private ChatHtml() {
     }
 
@@ -65,18 +67,16 @@ final class ChatHtml {
         }
         m.appendTail(out);
         String html = out.toString();
-        // Escape text segments outside <pre><code>...</code></pre>
-        String[] parts = html.split("(<pre><code>[\\s\\S]*?</code></pre>)");
-        Matcher preMatcher = Pattern.compile("<pre><code>[\\s\\S]*?</code></pre>").matcher(html);
-        StringBuilder res = new StringBuilder();
-        for (int i = 0; i < parts.length; i++) {
-            res.append(formatInline(esc(parts[i])));
-            if (preMatcher.find()) {
-                res.append(preMatcher.group());
-            }
-        }
+        Matcher preMatcher = PRE_BLOCK.matcher(html);
+        StringBuilder res = new StringBuilder(html.length());
+        int lastEnd = 0;
         while (preMatcher.find()) {
+            res.append(formatInline(esc(html.substring(lastEnd, preMatcher.start()))));
             res.append(preMatcher.group());
+            lastEnd = preMatcher.end();
+        }
+        if (lastEnd < html.length()) {
+            res.append(formatInline(esc(html.substring(lastEnd))));
         }
         return res.toString();
     }
