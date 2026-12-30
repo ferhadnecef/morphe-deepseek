@@ -84,8 +84,8 @@
   <string name="hx_patch_name_copy_reply_as_plain_text">Копирование ответа без разметки</string>
   <string name="hx_patch_description_copy_reply_as_plain_text">Добавляет пункт «Копировать без разметки» в меню ответа</string>
   <string name="hx_deepseek_save_chat_html">Сохранить чат в HTML</string>
-  <string name="hx_patch_name_save_html">Сохранить чат как HTML-файл</string>
-  <string name="hx_patch_description_save_html">Экспортирует переписку в оформленный HTML-документ</string>
+  <string name="hx_patch_name_save_chat_as_html_file">Сохранить чат как HTML-файл</string>
+  <string name="hx_patch_description_save_chat_as_html_file">Экспортирует переписку в оформленный HTML-документ</string>
   <string name="hx_deepseek_prompt_templates">Шаблоны промптов</string>
   <string name="hx_deepseek_edit_templates">Изменить</string>
   <string name="hx_deepseek_template_copied">Шаблон скопирован</string>
