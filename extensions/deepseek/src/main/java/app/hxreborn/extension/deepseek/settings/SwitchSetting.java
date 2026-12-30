@@ -31,6 +31,8 @@ enum SwitchSetting implements PatchSwitch {
 
     COPY_REPLY_AS_MARKDOWN(SettingSection.REPLIES, AppliedPatches.COPY_REPLY_AS_MARKDOWN,
             PatchSettings.COPY_REPLY_AS_MARKDOWN, "copy_markdown", RestartPolicy.REQUIRED),
+    COPY_REPLY_AS_PLAIN_TEXT(SettingSection.REPLIES, AppliedPatches.COPY_REPLY_AS_PLAIN_TEXT,
+            PatchSettings.COPY_REPLY_AS_PLAIN_TEXT, "copy_plain_text", RestartPolicy.REQUIRED),
     COPY_REPLY_REASONING(SettingSection.REPLIES, AppliedPatches.COPY_REPLY_REASONING,
             PatchSettings.COPY_REPLY_REASONING, "copy_reasoning", RestartPolicy.REQUIRED),
     MESSAGE_DETAILS(SettingSection.REPLIES, AppliedPatches.MESSAGE_DETAILS, PatchSettings.MESSAGE_DETAILS,

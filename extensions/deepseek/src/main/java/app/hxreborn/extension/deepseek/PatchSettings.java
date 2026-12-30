@@ -88,6 +88,8 @@ public final class PatchSettings {
 
     public static final String COPY_REPLY_AS_MARKDOWN = "copy_reply_as_markdown";
 
+    public static final String COPY_REPLY_AS_PLAIN_TEXT = "copy_reply_as_plain_text";
+
     public static final String USER_BUBBLE_COLOR_LIGHT = "user_bubble_color_light";
 
     public static final String USER_BUBBLE_COLOR_DARK = "user_bubble_color_dark";
@@ -316,6 +318,10 @@ public final class PatchSettings {
 
     public static boolean copyReplyAsMarkdown() {
         return AppliedPatches.isApplied(AppliedPatches.COPY_REPLY_AS_MARKDOWN) && isEnabled(COPY_REPLY_AS_MARKDOWN);
+    }
+
+    public static boolean copyReplyAsPlainText() {
+        return AppliedPatches.isApplied(AppliedPatches.COPY_REPLY_AS_PLAIN_TEXT) && isEnabled(COPY_REPLY_AS_PLAIN_TEXT);
     }
 
     public static boolean swipeToSettings() {

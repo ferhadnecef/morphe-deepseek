@@ -82,6 +82,8 @@
   <string name="hx_deepseek_copied_markdown">Copied as Markdown</string>
   <string name="hx_patch_name_copy_reply_as_markdown">Copy reply as Markdown</string>
   <string name="hx_patch_description_copy_reply_as_markdown">Adds Copy as Markdown to the reply menu</string>
+  <string name="hx_patch_name_copy_reply_as_plain_text">Copy reply as plain text</string>
+  <string name="hx_patch_description_copy_reply_as_plain_text">Adds Copy without formatting to the reply menu</string>
   <string name="hx_deepseek_statistics_reading">Counting chats</string>
   <string name="hx_deepseek_statistics_empty">Nothing stored on this device yet</string>
   <string name="hx_deepseek_statistics_chats">Chats: %1$s</string>

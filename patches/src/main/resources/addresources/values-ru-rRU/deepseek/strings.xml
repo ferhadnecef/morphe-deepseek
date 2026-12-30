@@ -81,6 +81,8 @@
   <string name="hx_deepseek_copied_plain_text">Скопировано без разметки</string>
   <string name="hx_patch_name_copy_reply_as_markdown">Копирование ответа как Markdown</string>
   <string name="hx_patch_description_copy_reply_as_markdown">Добавляет пункт «Копировать как Markdown» в меню ответа</string>
+  <string name="hx_patch_name_copy_reply_as_plain_text">Копирование ответа без разметки</string>
+  <string name="hx_patch_description_copy_reply_as_plain_text">Добавляет пункт «Копировать без разметки» в меню ответа</string>
   <string name="hx_deepseek_statistics_reading">Подсчёт чатов</string>
   <string name="hx_deepseek_statistics_empty">На этом устройстве пока ничего не сохранено</string>
   <string name="hx_deepseek_statistics_chats">Чатов: %1$s</string>

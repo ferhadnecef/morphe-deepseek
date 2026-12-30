@@ -19,7 +19,7 @@ final class PlainTextCopyRow implements MenuRow {
 
     @Override
     public boolean enabled() {
-        return PatchSettings.copyReplyAsMarkdown();
+        return PatchSettings.copyReplyAsPlainText();
     }
 
     @Override
