@@ -60,6 +60,10 @@ public final class PatchSettings {
 
     public static final String CUSTOM_INSTRUCTIONS = "custom_instructions";
 
+    public static final String CUSTOM_INSTRUCTIONS_ACTIVE_PROFILE = "custom_instructions_active_profile";
+
+    public static final String CUSTOM_INSTRUCTIONS_PROFILE_PREFIX = "custom_instructions_profile_";
+
     public static final String AMOLED_THEME = "amoled_theme";
 
     public static final String GLASS_THEME_STYLE = "glass_theme_style";

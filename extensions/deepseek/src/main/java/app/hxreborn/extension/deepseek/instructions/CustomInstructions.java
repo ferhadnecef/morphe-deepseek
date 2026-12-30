@@ -27,30 +27,69 @@ public final class CustomInstructions {
 
     static final int MAX_LENGTH = 2000;
 
+    static final int PROFILE_COUNT = 3;
+
     private static final String SEPARATOR = "\n\n";
 
+    private static volatile String cachedInstructions;
+
     private CustomInstructions() {
+    }
+
+    public static void invalidateCache() {
+        cachedInstructions = null;
     }
 
     public static String prefix(String prompt, Integer parentMessageId, String action) {
         if (prompt == null || parentMessageId != null || action != null) {
             return prompt;
         }
-        String instructions = PatchSettings.text(PatchSettings.CUSTOM_INSTRUCTIONS);
+        String instructions = saved();
         return instructions.isEmpty() ? prompt : instructions + SEPARATOR + prompt;
     }
 
     static String saved() {
-        return PatchSettings.text(PatchSettings.CUSTOM_INSTRUCTIONS);
+        String cached = cachedInstructions;
+        if (cached == null) {
+            cached = PatchSettings.text(PatchSettings.CUSTOM_INSTRUCTIONS);
+            cachedInstructions = cached;
+        }
+        return cached;
     }
 
-    static boolean save(String typed) {
+    static int activeProfile() {
+        int p = PatchSettings.integer(PatchSettings.CUSTOM_INSTRUCTIONS_ACTIVE_PROFILE, 0);
+        return (p >= 0 && p < PROFILE_COUNT) ? p : 0;
+    }
+
+    static String profileText(int index) {
+        String key = PatchSettings.CUSTOM_INSTRUCTIONS_PROFILE_PREFIX + index;
+        String value = PatchSettings.text(key);
+        if (value.isEmpty() && index == activeProfile()) {
+            return saved();
+        }
+        return value;
+    }
+
+    static boolean saveProfile(int index, String typed) {
+        int safeIndex = (index >= 0 && index < PROFILE_COUNT) ? index : 0;
+        String normalized = normalize(typed);
         String previous = saved();
-        if (PatchSettings.setText(PatchSettings.CUSTOM_INSTRUCTIONS, normalize(typed))) {
+        String profileKey = PatchSettings.CUSTOM_INSTRUCTIONS_PROFILE_PREFIX + safeIndex;
+        boolean ok = PatchSettings.setText(profileKey, normalized)
+                && PatchSettings.setInteger(PatchSettings.CUSTOM_INSTRUCTIONS_ACTIVE_PROFILE, safeIndex)
+                && PatchSettings.setText(PatchSettings.CUSTOM_INSTRUCTIONS, normalized);
+        if (ok) {
+            cachedInstructions = normalized;
             return true;
         }
         PatchSettings.setText(PatchSettings.CUSTOM_INSTRUCTIONS, previous);
+        cachedInstructions = previous;
         return false;
+    }
+
+    static boolean save(String typed) {
+        return saveProfile(activeProfile(), typed);
     }
 
     static String normalize(String typed) {

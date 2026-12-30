@@ -25,11 +25,22 @@ import app.hxreborn.extension.deepseek.PatchSettings;
 @SuppressWarnings("unused")
 public final class ThinkingCodeBlocks {
 
+    private static volatile Boolean cachedEnabled;
+
     private ThinkingCodeBlocks() {
     }
 
+    public static void invalidateCache() {
+        cachedEnabled = null;
+    }
+
     public static boolean omitThinkingCodeHeader(boolean hostOmitsHeader) {
-        return hostOmitsHeader && !PatchSettings.thinkingCodeCopy();
+        Boolean enabled = cachedEnabled;
+        if (enabled == null) {
+            enabled = PatchSettings.thinkingCodeCopy();
+            cachedEnabled = enabled;
+        }
+        return hostOmitsHeader && !enabled;
     }
 
 }

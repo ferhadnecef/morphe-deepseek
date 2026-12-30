@@ -75,7 +75,16 @@ public final class UserBubbleColor {
 
     private static final long WHITE = 0xFFFFFFFF00000000L;
 
+    private static volatile String cachedLightHex;
+
+    private static volatile String cachedDarkHex;
+
     private UserBubbleColor() {
+    }
+
+    public static void invalidateCache() {
+        cachedLightHex = null;
+        cachedDarkHex = null;
     }
 
     public static long fill(long stock) {
@@ -98,11 +107,21 @@ public final class UserBubbleColor {
     }
 
     static String savedLight() {
-        return PatchSettings.text(PatchSettings.USER_BUBBLE_COLOR_LIGHT);
+        String cached = cachedLightHex;
+        if (cached == null) {
+            cached = PatchSettings.text(PatchSettings.USER_BUBBLE_COLOR_LIGHT);
+            cachedLightHex = cached;
+        }
+        return cached;
     }
 
     static String savedDark() {
-        return PatchSettings.text(PatchSettings.USER_BUBBLE_COLOR_DARK);
+        String cached = cachedDarkHex;
+        if (cached == null) {
+            cached = PatchSettings.text(PatchSettings.USER_BUBBLE_COLOR_DARK);
+            cachedDarkHex = cached;
+        }
+        return cached;
     }
 
     static boolean save(String light, String dark) {
@@ -111,8 +130,13 @@ public final class UserBubbleColor {
         if (normalizedLight == null || normalizedDark == null) {
             return false;
         }
-        return PatchSettings.setTexts(PatchSettings.USER_BUBBLE_COLOR_LIGHT, normalizedLight,
+        boolean saved = PatchSettings.setTexts(PatchSettings.USER_BUBBLE_COLOR_LIGHT, normalizedLight,
                 PatchSettings.USER_BUBBLE_COLOR_DARK, normalizedDark);
+        if (saved) {
+            cachedLightHex = normalizedLight;
+            cachedDarkHex = normalizedDark;
+        }
+        return saved;
     }
 
     static String normalize(String typed) {

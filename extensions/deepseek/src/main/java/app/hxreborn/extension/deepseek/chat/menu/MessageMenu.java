@@ -42,7 +42,7 @@ public final class MessageMenu {
     private static final MenuRow CHAT_EXPORT = new ChatExportRow();
 
     private static final List<MenuRow> ASSISTANT_ROWS = Collections.unmodifiableList(
-            Arrays.<MenuRow>asList(new MarkdownCopyRow(), new ReasoningCopyRow(), CHAT_EXPORT, DETAILS));
+            Arrays.<MenuRow>asList(new MarkdownCopyRow(), new PlainTextCopyRow(), new ReasoningCopyRow(), CHAT_EXPORT, DETAILS));
 
     private static final List<MenuRow> USER_ROWS = Collections
         .unmodifiableList(Arrays.<MenuRow>asList(CHAT_EXPORT, DETAILS));
